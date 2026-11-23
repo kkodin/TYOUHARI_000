@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>切土丁張管理早見表＆CAD風横断ビューア（県道401号瀬谷柏尾・阿久和南一丁目）</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #1e3a8a;
+    --accent-light: #eff6ff;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Meiryo", "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  header .sub {
+    font-size: 11px;
+    opacity: 0.9;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 5px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  button:hover { background: rgba(255,255,255,0.25); }
+  button.primary {
+    background: #2563eb;
+    border-color: #93c5fd;
+  }
+  button.primary:hover { background: #1d4ed8; }
+  .container {
+    max-width: 1440px;
+    margin: 12px auto;
+    padding: 0 12px 24px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 1080px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent-light);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--accent-light);
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .input-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 3px;
+  }
+  .input-box input, .input-box select {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid #93c5fd;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff;
+    color: var(--text);
+  }
+  .note-banner {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn);
+    padding: 7px 10px;
+    font-size: 11.5px;
+    color: #78350f;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .cad-wrap {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0b1220;
+  }
+  .cad-wrap.light-bg {
+    background: #ffffff;
+  }
+  svg#cadSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    background: #f8fafc;
+  }
+  .kpi .k-lbl { font-size: 10.5px; color: var(--muted); }
+  .kpi .k-val { font-size: 14px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 690px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: #1e293b;
+    color: #fff;
+    padding: 6px 6px;
+    border: 1px solid #334155;
+    font-weight: 700;
+    z-index: 2;
+  }
+  td {
+    padding: 5px 6px;
+    border: 1px solid #e2e8f0;
+    text-align: right;
+  }
+  td:first-child, th:first-child { text-align: center; }
+  td.left { text-align: left; }
+  tr.st-row { cursor: pointer; }
+  tr.st-row:hover { background: #eff6ff; }
+  tr.st-row.active { background: #dbeafe; font-weight: 700; }
+  .badge-bench {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge-1段 {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #334155;
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 10px;
+  }
+  @media print {
+    header .toolbar, .no-print { display: none !important; }
+    body { background: #fff; }
+    .container { grid-template-columns: 1fr; max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+    .cad-wrap { background: #fff !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>切土丁張管理早見表＆CAD風横断ビューア</h1>
+    <div class="sub">県道401号瀬谷柏尾 道路改良工事（その4）／瀬谷区阿久和南一丁目28番地1〜10地先｜切土1:0.6・小段▽46.660（幅1.0m以上）・歩道拡幅2.0m</div>
+  </div>
+  <div class="toolbar">
+    <button onclick="toggleBg()">CAD背景切替（黒/白）</button>
+    <button onclick="resetInputs()">入力リセット</button>
+    <button class="primary" onclick="exportCSV()">CSV出力（Excel用）</button>
+    <button onclick="window.print()">A4印刷</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 左カラム：横断図＋オートシェイプ丁張・貫ビューア -->
+  <div class="card">
+    <div class="card-title">
+      <span>測点横断＆丁張（杭・抜き板・水糸）連動図：<span id="titleStation">NO.6</span></span>
+      <span id="titleMeta" style="font-size:11px; color:var(--muted);">追加距離 60.00m</span>
+    </div>
+
+    <div class="input-grid no-print">
+      <div class="input-box">
+        <label for="selStation">対象測点</label>
+        <select id="selStation" onchange="onStationChange()"></select>
+      </div>
+      <div class="input-box">
+        <label for="inpPileX">丁張杭芯 X座標 (m) ※歩車道BK背中=0</label>
+        <input type="number" id="inpPileX" step="0.01" value="-0.30" oninput="recalc()">
+      </div>
+      <div class="input-box">
+        <label for="inpPileZ">杭天 標高 (EL.m)</label>
+        <input type="number" id="inpPileZ" step="0.001" value="42.150" oninput="recalc()">
+      </div>
+      <div class="input-box">
+        <label for="inpNukiOffset">貫（抜下）オフセット (m) ※杭天基準(+上/-下)</label>
+        <input type="number" id="inpNukiOffset" step="0.005" value="-0.150" oninput="recalc()">
+      </div>
+      <div class="input-box">
+        <label for="inpCutToeX">切土法尻 X座標 (m) ※拡幅線2.0m+余裕</label>
+        <input type="number" id="inpCutToeX" step="0.05" value="2.95" oninput="recalc()">
+      </div>
+      <div class="input-box">
+        <label for="inpBenchEl">小段 標高 (EL.m) ※5m超の段差基準</label>
+        <input type="number" id="inpBenchEl" step="0.01" value="46.660" oninput="recalc()">
+      </div>
+    </div>
+
+    <div class="note-banner">
+      <strong>狭隘・段掘り管理メモ：</strong> 現況歩道幅は矢板まで1m以下（既設軽量鋼矢板LSP-3Dは床掘底面より上部撤去）。X座標は「歩車道境界ブロック（200mm）背中＝0.000m」、歩道拡幅線は「+2.000m」。切土法面は <strong>1:0.6</strong>、切土高5m超区間は <strong>▽46.660</strong> に幅1.00m以上の小段を設置します。
+    </div>
+
+    <div class="cad-wrap" id="cadWrap">
+      <svg id="cadSvg" viewBox="0 0 860 440" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="k-lbl">貫（抜下）標高</div>
+        <div class="k-val" id="kpiNukiZ">-</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">杭芯〜切土法尻（水平）</div>
+        <div class="k-val" id="kpiDistToe">-</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">杭芯〜小段（▽46.660）</div>
+        <div class="k-val" id="kpiDistBench">-</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">杭芯〜最終法肩（水平）</div>
+        <div class="k-val" id="kpiDistTop">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右カラム：全測点 丁張設置早見表 -->
+  <div class="card">
+    <div class="card-title">
+      <span>丁張設置早見表（全14測点・自動計算）</span>
+      <span style="font-size:11px; color:var(--muted);">行クリックで横断図切替</span>
+    </div>
+    <div class="table-wrap">
+      <table id="summaryTable">
+        <thead>
+          <tr>
+            <th>測点</th>
+            <th>距離(m)</th>
+            <th>計画高FH</th>
+            <th>床掘底EL</th>
+            <th>切土高(m)</th>
+            <th>段構成</th>
+            <th>貫高EL</th>
+            <th>杭→法尻(m)</th>
+            <th>杭→法肩(m)</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATIONS = [{"id": "NO.0", "dist": 0.0, "fh": 41.811, "gh": 41.811, "wall_top": null, "base_el": null, "wall_h": 0.0, "slope": null, "cut_h": 0.0, "bench": false, "note": "擦り付け区間"}, {"id": "NO.1", "dist": 10.0, "fh": 41.924, "gh": 41.924, "wall_top": 44.5, "base_el": 41.3, "wall_h": 2.948, "slope": "1:0.4", "cut_h": 3.598, "bench": false, "note": "勾配1:0.4区間"}, {"id": "NO.2", "dist": 20.0, "fh": 41.956, "gh": 41.956, "wall_top": 43.999, "base_el": 41.06, "wall_h": 1.063, "slope": "1:0.5", "cut_h": 2.0, "bench": false, "note": "擦り付け・端部"}, {"id": "NO.3", "dist": 30.0, "fh": 41.983, "gh": 41.983, "wall_top": 44.671, "base_el": 41.06, "wall_h": 2.502, "slope": "1:0.5", "cut_h": 3.402, "bench": false, "note": "基礎下端41.360"}, {"id": "NO.4", "dist": 40.0, "fh": 41.972, "gh": 41.972, "wall_top": 46.235, "base_el": 40.96, "wall_h": 4.075, "slope": "1:0.5", "cut_h": 4.975, "bench": false, "note": "基礎下端41.260"}, {"id": "NO.5", "dist": 50.0, "fh": 41.979, "gh": 41.979, "wall_top": 47.92, "base_el": 40.96, "wall_h": 5.818, "slope": "1:0.5", "cut_h": 6.66, "bench": true, "note": "H=5m以上(小段▽46.660)"}, {"id": "NO.6", "dist": 60.0, "fh": 41.981, "gh": 41.981, "wall_top": 47.94, "base_el": 40.96, "wall_h": 5.814, "slope": "1:0.5", "cut_h": 6.68, "bench": true, "note": "標準断面図掲載(小段▽46.660)"}, {"id": "NO.7", "dist": 70.0, "fh": 41.953, "gh": 41.953, "wall_top": 47.29, "base_el": 40.96, "wall_h": 5.187, "slope": "1:0.5", "cut_h": 6.03, "bench": true, "note": "H=5m以上(小段▽46.660)"}, {"id": "NO.8", "dist": 80.0, "fh": 41.915, "gh": 41.915, "wall_top": 47.28, "base_el": 40.96, "wall_h": 5.217, "slope": "1:0.5", "cut_h": 6.02, "bench": true, "note": "H=5m以上(小段▽46.660)"}, {"id": "NO.8+6.670", "dist": 86.67, "fh": 41.906, "gh": 41.906, "wall_top": 47.24, "base_el": 40.96, "wall_h": 5.167, "slope": "1:0.5", "cut_h": 5.957, "bench": true, "note": "H=5m以上(小段▽46.660)"}, {"id": "NO.9", "dist": 90.0, "fh": 41.898, "gh": 41.898, "wall_top": 47.118, "base_el": 40.96, "wall_h": 5.087, "slope": "1:0.5", "cut_h": 5.858, "bench": true, "note": "H=5m以上(小段▽46.660)"}, {"id": "NO.10", "dist": 100.0, "fh": 41.857, "gh": 41.857, "wall_top": 44.936, "base_el": 41.36, "wall_h": 2.946, "slope": "1:0.5", "cut_h": 3.659, "bench": false, "note": "H=3〜5m→3m以下境界"}, {"id": "NO.11", "dist": 110.0, "fh": 41.826, "gh": 41.826, "wall_top": 43.682, "base_el": 41.36, "wall_h": 1.715, "slope": "1:0.5", "cut_h": 2.345, "bench": false, "note": "H=3m以下"}, {"id": "NO.12", "dist": 120.0, "fh": 41.747, "gh": 41.747, "wall_top": null, "base_el": null, "wall_h": 0.0, "slope": null, "cut_h": 0.0, "bench": false, "note": "終点擦り付け"}];
+
+let selectedIdx = 6; // NO.6初期選択
+let isLightBg = false;
+
+function init() {
+  const sel = document.getElementById("selStation");
+  STATIONS.forEach((st, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${st.id}（追加 ${st.dist.toFixed(2)}m）`;
+    if (idx === selectedIdx) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  recalc();
+}
+
+function onStationChange() {
+  selectedIdx = parseInt(document.getElementById("selStation").value, 10);
+  recalc();
+}
+
+function selectRow(idx) {
+  selectedIdx = idx;
+  document.getElementById("selStation").value = idx;
+  recalc();
+}
+
+function toggleBg() {
+  isLightBg = !isLightBg;
+  document.getElementById("cadWrap").classList.toggle("light-bg", isLightBg);
+  recalc();
+}
+
+function resetInputs() {
+  document.getElementById("inpPileX").value = "-0.30";
+  document.getElementById("inpPileZ").value = "42.150";
+  document.getElementById("inpNukiOffset").value = "-0.150";
+  document.getElementById("inpCutToeX").value = "2.95";
+  document.getElementById("inpBenchEl").value = "46.660";
+  recalc();
+}
+
+function calcStationRow(st, pileX, pileZ, nukiOff, cutToeX, benchEl) {
+  const nukiZ = pileZ + nukiOff;
+  const baseZ = st.base_el !== null ? st.base_el : st.fh;
+  const topZ = st.gh;
+  const totalCutH = Math.max(0, topZ - baseZ);
+  const hasBench = totalCutH > 5.0 && topZ > benchEl;
+
+  // 切土法尻（cutToeX）から 1:0.6（水平 = 0.6 * 高さ差）で立ち上がるモデル
+  const slopeFactor = 0.6;
+  let benchFrontX = null;
+  let benchBackX = null;
+  let topCutX = cutToeX;
+
+  if (totalCutH > 0) {
+    if (hasBench) {
+      const h1 = Math.max(0, benchEl - baseZ);
+      benchFrontX = cutToeX + slopeFactor * h1;
+      benchBackX = benchFrontX + 1.000; // 小段幅1.0m以上
+      const h2 = Math.max(0, topZ - benchEl);
+      topCutX = benchBackX + slopeFactor * h2;
+    } else {
+      topCutX = cutToeX + slopeFactor * totalCutH;
+    }
+  }
+
+  // 貫高さ（nukiZ）における法面上のX位置（参考）
+  let nukiHitX = null;
+  if (totalCutH > 0) {
+    if (hasBench && nukiZ >= benchEl) {
+      nukiHitX = benchBackX + slopeFactor * Math.max(0, nukiZ - benchEl);
+    } else {
+      nukiHitX = cutToeX + slopeFactor * Math.max(0, nukiZ - baseZ);
+    }
+  }
+
+  return {
+    nukiZ,
+    baseZ,
+    topZ,
+    totalCutH,
+    hasBench,
+    distToe: cutToeX - pileX,
+    distBenchFront: benchFrontX !== null ? benchFrontX - pileX : null,
+    distBenchBack: benchBackX !== null ? benchBackX - pileX : null,
+    distTop: topCutX - pileX,
+    cutToeX,
+    benchFrontX,
+    benchBackX,
+    topCutX,
+    nukiHitX
+  };
+}
+
+function recalc() {
+  const pileX = parseFloat(document.getElementById("inpPileX").value) || 0;
+  const pileZ = parseFloat(document.getElementById("inpPileZ").value) || 42.0;
+  const nukiOff = parseFloat(document.getElementById("inpNukiOffset").value) || 0;
+  const cutToeX = parseFloat(document.getElementById("inpCutToeX").value) || 2.95;
+  const benchEl = parseFloat(document.getElementById("inpBenchEl").value) || 46.660;
+
+  const tbody = document.getElementById("summaryBody");
+  tbody.innerHTML = "";
+
+  STATIONS.forEach((st, idx) => {
+    const c = calcStationRow(st, pileX, pileZ, nukiOff, cutToeX, benchEl);
+    const tr = document.createElement("tr");
+    tr.className = "st-row" + (idx === selectedIdx ? " active" : "");
+    tr.onclick = () => selectRow(idx);
+
+    const segBadge = st.totalCutH <= 0
+      ? `<span class="badge-1段">擦付</span>`
+      : (c.hasBench
+          ? `<span class="badge-bench">2段(小段)</span>`
+          : `<span class="badge-1段">1段</span>`);
+
+    tr.innerHTML = `
+      <td>${st.id}</td>
+      <td>${st.dist.toFixed(2)}</td>
+      <td>${st.fh.toFixed(3)}</td>
+      <td>${st.base_el !== null ? st.base_el.toFixed(3) : "-"}</td>
+      <td>${st.totalCutH.toFixed(3)}</td>
+      <td style="text-align:center;">${segBadge}</td>
+      <td>${c.nukiZ.toFixed(3)}</td>
+      <td>${st.totalCutH > 0 ? c.distToe.toFixed(3) : "-"}</td>
+      <td>${st.totalCutH > 0 ? c.distTop.toFixed(3) : "-"}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const curSt = STATIONS[selectedIdx];
+  const curC = calcStationRow(curSt, pileX, pileZ, nukiOff, cutToeX, benchEl);
+
+  document.getElementById("titleStation").textContent = `${curSt.id}（${curSt.note}）`;
+  document.getElementById("titleMeta").textContent = `追加距離 ${curSt.dist.toFixed(2)}m / 計画高 FH=${curSt.fh.toFixed(3)}`;
+
+  document.getElementById("kpiNukiZ").textContent = `${curC.nukiZ.toFixed(3)} m`;
+  document.getElementById("kpiDistToe").textContent = curSt.totalCutH > 0 ? `${curC.distToe.toFixed(3)} m` : "切土なし";
+  document.getElementById("kpiDistBench").textContent = curC.hasBench
+    ? `${curC.distBenchFront.toFixed(3)}〜${curC.distBenchBack.toFixed(3)}m`
+    : "小段なし（≤5m）";
+  document.getElementById("kpiDistTop").textContent = curSt.totalCutH > 0 ? `${curC.distTop.toFixed(3)} m` : "切土なし";
+
+  renderCadSvg(curSt, curC, pileX, pileZ, nukiOff, benchEl);
+}
+
+function renderCadSvg(st, c, pileX, pileZ, nukiOff, benchEl) {
+  const svg = document.getElementById("cadSvg");
+  const W = 860, H = 440;
+
+  const fg = isLightBg ? "#0f172a" : "#e2e8f0";
+  const muted = isLightBg ? "#64748b" : "#94a3b8";
+  const gridCol = isLightBg ? "#e2e8f0" : "#1e293b";
+  const roadCol = isLightBg ? "#475569" : "#64748b";
+  const cutLineCol = isLightBg ? "#dc2626" : "#f87171";
+  const cutFillCol = isLightBg ? "rgba(220,38,38,0.08)" : "rgba(248,113,113,0.12)";
+  const pileCol = "#2563eb";
+  const nukiCol = isLightBg ? "#92400e" : "#d97706";
+  const wireCol = "#ef4444";
+
+  // 座標変換（X: -2.0m 〜 +8.5m、Z: 40.5m 〜 49.0m）
+  const xMin = -2.0, xMax = 8.5;
+  const zMin = 40.5, zMax = 49.0;
+  const plotL = 75, plotR = 820, plotT = 36, plotB = 390;
+
+  const sx = (x) => plotL + ((x - xMin) / (xMax - xMin)) * (plotR - plotL);
+  const sz = (z) => plotB - ((z - zMin) / (zMax - zMin)) * (plotB - plotT);
+
+  let parts = [];
+
+  // グリッド線
+  for (let x = -2; x <= 8; x += 1) {
+    const px = sx(x);
+    parts.push(`<line x1="${px}" y1="${plotT}" x2="${px}" y2="${plotB}" stroke="${gridCol}" stroke-width="1"/>`);
+    parts.push(`<text x="${px}" y="${plotB + 15}" fill="${muted}" font-size="10" text-anchor="middle">${x.toFixed(1)}m</text>`);
+  }
+  for (let z = 41; z <= 49; z += 1) {
+    const pz = sz(z);
+    parts.push(`<line x1="${plotL}" y1="${pz}" x2="${plotR}" y2="${pz}" stroke="${gridCol}" stroke-width="1"/>`);
+    parts.push(`<text x="${plotL - 8}" y="${pz + 3}" fill="${muted}" font-size="10" text-anchor="end">${z.toFixed(1)}</text>`);
+  }
+
+  // 歩車道境界ブロック背中（X=0）と歩道拡幅線（X=2.0）
+  parts.push(`<line x1="${sx(0)}" y1="${plotT}" x2="${sx(0)}" y2="${plotB}" stroke="${muted}" stroke-width="1" stroke-dasharray="4,3"/>`);
+  parts.push(`<text x="${sx(0)}" y="${plotT - 10}" fill="${muted}" font-size="10" text-anchor="middle">歩車道BK背(0.0)</text>`);
+
+  parts.push(`<line x1="${sx(2.0)}" y1="${plotT}" x2="${sx(2.0)}" y2="${plotB}" stroke="#0ea5e9" stroke-width="1.2" stroke-dasharray="5,3"/>`);
+  parts.push(`<text x="${sx(2.0)}" y="${plotT - 10}" fill="#0284c7" font-size="10.5" font-weight="bold" text-anchor="middle">歩道拡幅線(+2.0m)</text>`);
+
+  // 計画歩道ライン（FH）
+  parts.push(`<line x1="${sx(-1.5)}" y1="${sz(st.fh)}" x2="${sx(2.0)}" y2="${sz(st.fh)}" stroke="${roadCol}" stroke-width="3"/>`);
+
+  // 既設軽量鋼矢板（狭隘表示：拡幅線手前〜1m以内イメージ）
+  const sheetX = 1.45;
+  const sheetTopZ = st.fh + 0.15;
+  const sheetBotZ = c.baseZ;
+  parts.push(`<rect x="${sx(sheetX) - 3}" y="${sz(sheetTopZ)}" width="6" height="${Math.max(8, sz(sheetBotZ) - sz(sheetTopZ))}" fill="#64748b" opacity="0.7"/>`);
+  parts.push(`<text x="${sx(sheetX)}" y="${sz(sheetTopZ) - 5}" fill="${muted}" font-size="9.5" text-anchor="middle">既設矢板</text>`);
+
+  // 切土予定線（1:0.6 + 小段）
+  if (st.totalCutH > 0) {
+    let polyPts = [];
+    polyPts.push(`${sx(c.cutToeX)},${sz(c.baseZ)}`);
+    if (c.hasBench) {
+      polyPts.push(`${sx(c.benchFrontX)},${sz(benchEl)}`);
+      polyPts.push(`${sx(c.benchBackX)},${sz(benchEl)}`);
+    }
+    polyPts.push(`${sx(c.topCutX)},${sz(c.topZ)}`);
+    polyPts.push(`${sx(xMax)},${sz(c.topZ)}`);
+    polyPts.push(`${sx(xMax)},${sz(c.baseZ)}`);
+
+    parts.push(`<polygon points="${polyPts.join(" ")}" fill="${cutFillCol}"/>`);
+
+    let cutLinePts = [`${sx(c.cutToeX)},${sz(c.baseZ)}`];
+    if (c.hasBench) {
+      cutLinePts.push(`${sx(c.benchFrontX)},${sz(benchEl)}`);
+      cutLinePts.push(`${sx(c.benchBackX)},${sz(benchEl)}`);
+    }
+    cutLinePts.push(`${sx(c.topCutX)},${sz(c.topZ)}`);
+    parts.push(`<polyline points="${cutLinePts.join(" ")}" fill="none" stroke="${cutLineCol}" stroke-width="2.5" stroke-dasharray="6,3"/>`);
+
+    // 法尻・小段・法肩ラベル
+    parts.push(`<circle cx="${sx(c.cutToeX)}" cy="${sz(c.baseZ)}" r="4" fill="${cutLineCol}"/>`);
+    parts.push(`<text x="${sx(c.cutToeX) + 6}" y="${sz(c.baseZ) + 12}" fill="${cutLineCol}" font-size="10.5" font-weight="bold">法尻 X=${c.cutToeX.toFixed(2)}m (EL.${c.baseZ.toFixed(2)})</text>`);
+
+    if (c.hasBench) {
+      parts.push(`<text x="${sx((c.benchFrontX + c.benchBackX)/2)}" y="${sz(benchEl) - 6}" fill="#f59e0b" font-size="10.5" font-weight="bold" text-anchor="middle">小段 ▽${benchEl.toFixed(2)} (幅1.0m)</text>`);
+    }
+    parts.push(`<circle cx="${sx(c.topCutX)}" cy="${sz(c.topZ)}" r="4" fill="${cutLineCol}"/>`);
+    parts.push(`<text x="${sx(c.topCutX)}" y="${sz(c.topZ) - 8}" fill="${cutLineCol}" font-size="10.5" font-weight="bold" text-anchor="middle">切土法肩 X=${c.topCutX.toFixed(2)}m (EL.${c.topZ.toFixed(2)})</text>`);
+  }
+
+  // オートシェイプ風 丁張杭（青）と抜き板（貫・茶）
+  const pScreenX = sx(pileX);
+  const pTopY = sz(pileZ);
+  const pBotY = sz(pileZ - 1.35);
+
+  // 丁張杭
+  parts.push(`<rect x="${pScreenX - 5}" y="${pTopY}" width="10" height="${Math.max(20, pBotY - pTopY)}" fill="${pileCol}" rx="1.5"/>`);
+  parts.push(`<text x="${pScreenX}" y="${pTopY - 8}" fill="#3b82f6" font-size="11" font-weight="bold" text-anchor="middle">杭天 ${pileZ.toFixed(3)}</text>`);
+
+  // 抜き板（貫・水平部材）
+  const nukiY = sz(c.nukiZ);
+  parts.push(`<rect x="${pScreenX - 18}" y="${nukiY - 4}" width="64" height="8" fill="${nukiCol}" stroke="#fef3c7" stroke-width="0.6"/>`);
+  parts.push(`<text x="${pScreenX - 22}" y="${nukiY + 3}" fill="${nukiCol}" font-size="10.5" font-weight="bold" text-anchor="end">貫 ${c.nukiZ.toFixed(3)}</text>`);
+
+  // 1:0.6 斜め貫（ガイドライン）
+  if (st.totalCutH > 0) {
+    const slopeEndX = pileX + 0.6 * Math.max(0.8, (pileZ + 1.2) - c.nukiZ);
+    const slopeEndZ = Math.min(c.topZ, pileZ + 1.2);
+    parts.push(`<line x1="${pScreenX}" y1="${nukiY}" x2="${sx(slopeEndX)}" y2="${sz(slopeEndZ)}" stroke="#fbbf24" stroke-width="2.5"/>`);
+    parts.push(`<text x="${sx(slopeEndX) + 6}" y="${sz(slopeEndZ)}" fill="#fbbf24" font-size="10" font-weight="bold">1:0.6 勾配</text>`);
+  }
+
+  // 水糸（赤破線）＆杭芯〜法尻 寸法線
+  if (st.totalCutH > 0) {
+    const toeScreenX = sx(c.cutToeX);
+    const toeScreenY = sz(c.baseZ);
+    parts.push(`<line x1="${pScreenX}" y1="${nukiY}" x2="${toeScreenX}" y2="${toeScreenY}" stroke="${wireCol}" stroke-width="1.5" stroke-dasharray="4,2"/>`);
+
+    const dimY = plotB - 24;
+    parts.push(`<line x1="${pScreenX}" y1="${dimY}" x2="${toeScreenX}" y2="${dimY}" stroke="#38bdf8" stroke-width="1.5"/>`);
+    parts.push(`<text x="${(pScreenX + toeScreenX)/2}" y="${dimY - 5}" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">杭〜法尻：${c.distToe.toFixed(3)}m</text>`);
+  }
+
+  svg.innerHTML = parts.join("");
+}
+
+function exportCSV() {
+  const pileX = parseFloat(document.getElementById("inpPileX").value) || 0;
+  const pileZ = parseFloat(document.getElementById("inpPileZ").value) || 42.0;
+  const nukiOff = parseFloat(document.getElementById("inpNukiOffset").value) || 0;
+  const cutToeX = parseFloat(document.getElementById("inpCutToeX").value) || 2.95;
+  const benchEl = parseFloat(document.getElementById("inpBenchEl").value) || 46.660;
+
+  const headers = [
+    "測点", "追加距離(m)", "計画高FH(m)", "床掘底EL(m)", "現況地盤GH(m)",
+    "切土高(m)", "小段有無(5m超)", "貫高EL(m)",
+    "杭芯X(m)", "切土法尻X(m)", "杭〜法尻(m)",
+    "小段手前X(m)", "小段奥X(m)", "切土法肩X(m)", "杭〜法肩(m)", "備考"
+  ];
+  const rows = [headers.join(",")];
+
+  STATIONS.forEach(st => {
+    const c = calcStationRow(st, pileX, pileZ, nukiOff, cutToeX, benchEl);
+    rows.push([
+      st.id,
+      st.dist.toFixed(2),
+      st.fh.toFixed(3),
+      st.base_el !== null ? st.base_el.toFixed(3) : "",
+      st.gh.toFixed(3),
+      c.totalCutH.toFixed(3),
+      c.hasBench ? "有(▽46.660)" : "無",
+      c.nukiZ.toFixed(3),
+      pileX.toFixed(3),
+      st.totalCutH > 0 ? c.cutToeX.toFixed(3) : "",
+      st.totalCutH > 0 ? c.distToe.toFixed(3) : "",
+      c.benchFrontX !== null ? c.benchFrontX.toFixed(3) : "",
+      c.benchBackX !== null ? c.benchBackX.toFixed(3) : "",
+      st.totalCutH > 0 ? c.topCutX.toFixed(3) : "",
+      st.totalCutH > 0 ? c.distTop.toFixed(3) : "",
+      `"${st.note}"`
+    ].join(","));
+  });
+
+  const bom = "﻿";
+  const blob = new Blob([bom + rows.join("
+")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "切土丁張管理早見表_阿久和南一丁目.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>
