@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>切土・ブロック積擁壁 丁張設置早見表＆CAD横断ビューア｜県道401号瀬谷柏尾</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* 別ウィンドウ表示調整 */
+    body.popout-cad header, body.popout-cad #editorPanel, body.popout-cad #tablePanel { display: none !important; }
+    body.popout-cad main { max-width: 100% !important; padding: 6px !important; height: 100vh; display: flex; flex-direction: column; }
+    body.popout-cad #topGrid { display: flex !important; flex: 1; min-height: 0; }
+    body.popout-cad #cadPanel { width: 100%; flex: 1; display: flex; flex-direction: column; }
+    body.popout-cad #svgContainer { flex: 1; min-height: 0 !important; }
+    body.popout-cad #svgContainer svg { max-height: none !important; height: 100% !important; }
+
+    body.popout-editor header, body.popout-editor #cadPanel, body.popout-editor #tablePanel { display: none !important; }
+    body.popout-editor main { max-width: 100% !important; padding: 8px !important; }
+    body.popout-editor #topGrid { display: block !important; }
+
+    body.popout-table header, body.popout-table #topGrid { display: none !important; }
+    body.popout-table main { max-width: 100% !important; padding: 8px !important; }
+
+    /* CAD窓を別窓で開いたときの親画面レイアウト拡張 */
+    body.cad-detached #cadPanel { display: none !important; }
+    body.cad-detached #editorPanel {
+      grid-column: 1 / -1 !important;
+      max-height: none !important;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #ffffff !important; color: #000000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin-bottom: 8px !important; }
+      table { font-size: 8pt !important; }
+      th, td { padding: 3px 4px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- トップヘッダー -->
+  <header class="bg-slate-900 text-white shadow-md no-print sticky top-0 z-30">
+    <div class="max-w-[1680px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded text-xs tracking-wider">
+          丁張管理システム v8
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">
+            切土・ブロック積擁壁 丁張設置早見表＆CAD横断ビューア
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            県道401号瀬谷柏尾｜元基準：歩車ブロック背中 X=0.000m ／ 傾斜基礎・場所別床付・任意寸法線スナップ・ラベル自由編集対応
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5 gap-1">
+          <button id="btnOpenCadPopout" onclick="openCadPopout()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded text-[11px] font-bold transition">↗ CAD窓だけ別窓で開く</button>
+          <button id="btnRestoreCadInline" onclick="closeCadPopout()" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded text-[11px] font-bold transition">↙ CAD窓を元の画面に戻す</button>
+        </div>
+        <button onclick="openBatchModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-lg text-xs font-medium transition">⚙️ 一括設定</button>
+        <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium transition">📊 CSV出力</button>
+        <button onclick="exportJSON()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium transition">💾 保存</button>
+        <label class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
+          📂 読込<input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importJSON(event)">
+        </label>
+        <button onclick="window.print()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition">🖨️ A4横印刷</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 印刷専用ヘッダー -->
+  <div class="hidden print-only border-b-2 border-slate-800 pb-2 mb-3">
+    <div class="flex justify-between items-end">
+      <div>
+        <div class="text-xs text-slate-600">工事名：県道瀬谷柏尾瀬谷区阿久和南一丁目地内道路改良工事（その4）</div>
+        <h2 class="text-lg font-bold">切土・ブロック積擁壁 丁張設置早見表・横断確認図</h2>
+      </div>
+      <div class="text-right text-xs font-mono-num">
+        <div>元基準：歩車ブロック背中 X=0.000m ／ 管理基準点（釘位置）からの離れ表示</div>
+        <div id="printDate"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 space-y-3">
+
+    <!-- 施工段階（表示レイヤー切替バー） -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-bold text-slate-700 mr-1">🛠️ 施工段階プリセット：</span>
+        <button onclick="applyStagePreset('upper_cut')" id="btnStage_upper_cut"
+          class="stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-amber-500 text-slate-950 border-amber-600">
+          ① 小段天端・上段切土丁張
+        </button>
+        <button onclick="applyStagePreset('lower_cut')" id="btnStage_lower_cut"
+          class="stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200">
+          ② 床掘・下段切土丁張
+        </button>
+        <button onclick="applyStagePreset('foundation')" id="btnStage_foundation"
+          class="stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200">
+          ③ 支持力対策工・基礎コン施工
+        </button>
+        <button onclick="applyStagePreset('wall_masonry')" id="btnStage_wall_masonry"
+          class="stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200">
+          ④ ブロック積・止水コン・埋め戻し
+        </button>
+        <button onclick="applyStagePreset('all')" id="btnStage_all"
+          class="stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200">
+          ⑤ 全体表示（すべて）
+        </button>
+      </div>
+
+      <!-- 個別表示チェックボックス -->
+      <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-700">
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showGround" checked onchange="renderSVG()"><span>現況地山</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showCutSlope" checked onchange="renderSVG()"><span>切土計画・斜め貫</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showFoundation" checked onchange="renderSVG()"><span>支持力工・基礎コン</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showWall" checked onchange="renderSVG()"><span>石積み・斜め貫</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showWaterstop" checked onchange="renderSVG()"><span>止水コン</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showSheetPile" checked onchange="renderSVG()"><span>既設矢板</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chk_showDims" checked onchange="renderSVG()"><span>寸法線</span></label>
+        <label class="flex items-center gap-1 cursor-pointer select-none font-semibold text-amber-800"><input type="checkbox" id="chk_showLeaders" checked onchange="renderSVG()"><span>引き出し線</span></label>
+      </div>
+    </div>
+
+    <!-- 上段：CAD横断図ビューア ＋ 選択測点パラメータ編集 -->
+    <div id="topGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-3">
+
+      <!-- 左側(7列)：CAD横断図ビューア -->
+      <div id="cadPanel" class="xl:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden print-card">
+        <!-- ビューアツールバー1段目：測点・編集モード -->
+        <div class="bg-slate-50 border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-600">測点：</span>
+            <select id="stationSelect" onchange="selectStation(this.value)" class="bg-white border border-slate-300 text-slate-900 font-bold text-xs rounded-lg px-2 py-1 focus:ring-2 focus:ring-sky-500 outline-none"></select>
+            <button onclick="stepStation(-1)" class="px-2 py-1 bg-white border border-slate-300 rounded text-xs hover:bg-slate-100">◀</button>
+            <button onclick="stepStation(1)" class="px-2 py-1 bg-white border border-slate-300 rounded text-xs hover:bg-slate-100">▶</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- 任意寸法線作図ツール -->
+            <button id="btnCustomDimMode" onclick="toggleCustomDimMode()"
+              class="px-2.5 py-1 rounded text-[11px] font-bold border transition bg-white text-cyan-800 border-cyan-500 hover:bg-cyan-50"
+              title="CAD図上の端点・中間点・交点にスナップして任意の2点間寸法線を引けます">
+              📏 任意寸法線: OFF
+            </button>
+            <button onclick="clearCustomDims()" class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100" title="追加した任意寸法線を全消去">寸法消去</button>
+
+            <!-- 現況地山マウス編集モード切替 -->
+            <button id="btnGroundEditMode" onclick="toggleGroundEditMode()"
+              class="px-2.5 py-1 rounded text-[11px] font-bold border transition bg-white text-lime-800 border-lime-500 hover:bg-lime-50"
+              title="ONにすると現況地山（緑線）の頂点ドラッグ・線クリックで点追加・右クリックで点削除ができます">
+              ⛰️ 地山編集: OFF
+            </button>
+            <button onclick="resetGroundProfile()" class="px-1.5 py-1 bg-white border border-slate-300 rounded text-[11px] hover:bg-slate-100" title="現況地山を初期形状に戻す">初期化</button>
+          </div>
+        </div>
+
+        <!-- ビューアツールバー2段目：文字サイズ・非表示管理・表示リセット -->
+        <div class="bg-slate-100/80 border-b border-slate-200 px-3 py-1 flex flex-wrap items-center justify-between gap-2 no-print text-[11px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 文字サイズ指定 -->
+            <div class="flex items-center gap-1 bg-white border border-slate-300 rounded px-2 py-0.5">
+              <span class="font-bold text-slate-600">🔤 文字サイズ:</span>
+              <input type="range" id="inp_labelFontScale" min="60" max="170" step="5" value="100" oninput="updateLabelFontScale(this.value)" class="w-20 accent-sky-600 cursor-pointer">
+              <span id="lbl_labelFontScale" class="font-mono-num font-bold text-sky-700 w-9 text-right">100%</span>
+            </div>
+
+            <!-- 文字非表示モード切替＆復帰 -->
+            <button id="btnHideLabelMode" onclick="toggleHideLabelMode()"
+              class="px-2 py-0.5 rounded font-bold border transition bg-white text-rose-800 border-rose-400 hover:bg-rose-50"
+              title="ONにするとCAD上の不要な文字枠をクリックして非表示にできます">
+              👁️‍🗨️ 文字非表示モード: OFF
+            </button>
+            <button id="btnRestoreHiddenLabels" onclick="restoreHiddenLabels()"
+              class="px-2 py-0.5 bg-white border border-slate-300 rounded hover:bg-slate-200 text-slate-700 font-medium"
+              title="非表示にした文字をすべて再表示します">
+              非表示解除 (<span id="hiddenLabelCount">0</span>)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="flex items-center gap-1 text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="toggleCadTheme" checked onchange="renderSVG()" class="rounded text-sky-600">
+              <span>黒背景</span>
+            </label>
+            <span id="zoomBadge" class="font-mono-num font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">100%</span>
+            <button onclick="resetCadZoom()" class="px-2 py-0.5 bg-white border border-slate-300 rounded hover:bg-slate-100">全体表示</button>
+            <button onclick="resetLabelOffsets()" class="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-300 rounded hover:bg-amber-100" title="移動した文字枠と引き出し線矢印の位置を初期位置に戻します">文字・矢印戻す</button>
+          </div>
+        </div>
+
+        <!-- 選択測点サマリーバー -->
+        <div id="stationSummaryBar" class="bg-slate-800 text-white px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- SVGキャンバス領域 -->
+        <div id="svgContainer" class="relative w-full bg-[#0b1120] flex items-center justify-center overflow-hidden cursor-grab" style="min-height: 460px;"></div>
+
+        <!-- 凡例＆操作ガイドフッター -->
+        <div class="bg-slate-50 border-t border-slate-200 px-3 py-1.5 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-red-500 rounded-full"></span>管理基準点(釘)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-blue-600 rounded-xs"></span>丁張杭</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 bg-amber-600 rounded-xs"></span>水平トンボ＆斜め貫</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full border-2 border-cyan-400"></span>スナップ(□端点/△中間/×交点)</span>
+          </div>
+          <span id="canvasGuideText" class="text-[10px] text-slate-500 font-medium no-print">
+            🖱️ ホイール:拡大縮小 / ドラッグ:移動 / SHIFT+ドラッグ:文字移動 / 矢印先端ドラッグ:引き出し線先移動
+          </span>
+        </div>
+      </div>
+
+      <!-- 右側(5列)：選択測点の詳細入力＆現場設置ガイド -->
+      <div id="editorPanel" class="xl:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between p-3.5 space-y-2.5 no-print max-h-[840px] overflow-y-auto">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2 gap-2">
+            <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 bg-sky-600 rounded-full inline-block"></span>
+              <span id="editorTitle">測点パラメータ・現場実測入力</span>
+            </h2>
+            <span id="stepBenchBadge" class="px-2 py-0.5 rounded-full text-xs font-bold"></span>
+          </div>
+
+          <!-- ① 基準点（歩車ブロック背中 X=0.000m からの管理基準点・釘位置） -->
+          <div class="bg-rose-50/80 border border-rose-200 rounded-lg p-2.5 space-y-2">
+            <div class="text-xs font-bold text-rose-900 flex items-center justify-between flex-wrap gap-1">
+              <span>📌 【管理基準点（釘位置）】元基準：歩車ブロック背中 X = 0.000m</span>
+              <span class="text-[10px] font-normal text-rose-700">現況例：ブロック背中より +0.200m 山側</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">基準釘 X座標 (m)</label>
+                <input type="number" step="0.001" id="inp_refNailX" onchange="updateCurrentStation('refNailX', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-rose-300 rounded px-2 py-1 focus:ring-2 focus:ring-rose-500 outline-none">
+                <span class="text-[10px] text-slate-500">ブロック背中0からの距離</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">基準釘 標高 EL (m)</label>
+                <input type="number" step="0.001" id="inp_refNailEL" onchange="updateCurrentStation('refNailEL', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-rose-300 rounded px-2 py-1 focus:ring-2 focus:ring-rose-500 outline-none">
+                <span class="text-[10px] text-slate-500">管理基準点の高さ</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">歩道拡幅線 X (m)</label>
+                <input type="number" step="0.001" id="inp_sidewalkWidthLineX" onchange="updateCurrentStation('sidewalkWidthLineX', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-rose-300 rounded px-2 py-1 focus:ring-2 focus:ring-rose-500 outline-none">
+                <span class="text-[10px] text-slate-500">ブロック背中基準(既定2.000)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ② 場所別床付設定（石積基礎の床付 ／ 小段の床付） -->
+          <div class="bg-purple-50/80 border border-purple-200 rounded-lg p-2.5 space-y-2">
+            <div class="text-xs font-bold text-purple-950 flex items-center justify-between flex-wrap gap-1">
+              <span>⛏️ 【場所別 床付設定】石積基礎の床付 ／ 小段の床付</span>
+              <span class="text-[10px] font-normal text-purple-700">断面形状・早見表に即時連動</span>
+            </div>
+
+            <!-- 2-A. 石積基礎の床付 -->
+            <div class="bg-white/90 border border-purple-200 rounded p-2 space-y-1.5">
+              <div class="text-[11px] font-bold text-purple-900">① 石積基礎の床付（支持力対策工下端）</div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">基礎床付 EL (m)</label>
+                  <input type="number" step="0.001" id="inp_excavationEL" onchange="updateCurrentStation('excavationEL', this.value)"
+                    class="w-full font-mono-num font-bold bg-white border border-purple-300 rounded px-2 py-1">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">前面余掘り幅 (m)</label>
+                  <input type="number" step="0.01" id="inp_baseBedFrontMargin" onchange="updateCurrentStation('baseBedFrontMargin', this.value)"
+                    class="w-full font-mono-num font-bold bg-white border border-purple-300 rounded px-2 py-1">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">背面余掘り幅 (m)</label>
+                  <input type="number" step="0.01" id="inp_baseBedBackMargin" onchange="updateCurrentStation('baseBedBackMargin', this.value)"
+                    class="w-full font-mono-num font-bold bg-white border border-purple-300 rounded px-2 py-1">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2-B. 小段の床付 -->
+            <div class="bg-white/90 border border-purple-200 rounded p-2 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-purple-900">② 小段の床付（段掘り中間小段）</span>
+                <label class="flex items-center gap-1 text-[10px] font-bold text-purple-800 cursor-pointer">
+                  <input type="checkbox" id="inp_useBenchBed" onchange="updateCurrentStation('useBenchBed', this.checked)">
+                  <span>小段床付ラインを表示</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">小段床付 EL (m)</label>
+                  <input type="number" step="0.001" id="inp_benchBedEL" onchange="updateCurrentStation('benchBedEL', this.value)"
+                    class="w-full font-mono-num font-bold bg-white border border-purple-300 rounded px-2 py-1">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">小段床付幅 (m)</label>
+                  <input type="number" step="0.01" id="inp_benchBedWidth" onchange="updateCurrentStation('benchBedWidth', this.value)"
+                    class="w-full font-mono-num font-bold bg-white border border-purple-300 rounded px-2 py-1">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">排水横断勾配 (%)</label>
+                  <input type="number" step="0.5" id="inp_benchBedSlopePct" onchange="updateCurrentStation('benchBedSlopePct', this.value)"
+                    class="w-full font-mono-num font-bold bg-white border border-purple-300 rounded px-2 py-1">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ③ 丁張杭・トンボ貫 施工フロー入力 -->
+          <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-2.5 space-y-2">
+            <div class="text-xs font-bold text-amber-900 flex items-center justify-between flex-wrap gap-1">
+              <span>📍 【丁張杭・トンボ貫入力】基準高さからトンボ設置</span>
+              <span class="text-[10px] font-normal text-amber-700">杭は打設位置の地盤高まで描画</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">高さ基準</label>
+                <select id="inp_tomboBaseMode" onchange="updateCurrentStation('tomboBaseMode', this.value)"
+                  class="w-full font-bold text-xs bg-white border border-amber-300 rounded px-1.5 py-1 focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="bench">小段天端基準</option>
+                  <option value="excavation">基礎床付基準</option>
+                </select>
+                <span id="lbl_baseRefHint" class="text-[10px] text-slate-500">小段ELが基準</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">杭芯X (ブロック背中0)</label>
+                <input type="number" step="0.001" id="inp_stakeX" onchange="updateCurrentStation('stakeX', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-amber-300 rounded px-2 py-1 focus:ring-2 focus:ring-amber-500 outline-none">
+                <span id="lbl_stakeFromNail" class="text-[10px] font-bold text-rose-700">基準釘から +0.000m</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">杭天標高 EL (m)</label>
+                <input type="number" step="0.001" id="inp_stakeTopEL" onchange="updateCurrentStation('stakeTopEL', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-amber-300 rounded px-2 py-1 focus:ring-2 focus:ring-amber-500 outline-none">
+                <span class="text-[10px] text-slate-500">杭天の実測値</span>
+              </div>
+              <div>
+                <label id="lbl_riseInput" class="block text-[11px] font-semibold text-slate-700 mb-0.5">小段からの上がり(m)</label>
+                <input type="number" step="0.001" id="inp_tomboRiseFromToe" onchange="updateCurrentStation('tomboRiseFromToe', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-amber-300 rounded px-2 py-1 focus:ring-2 focus:ring-amber-500 outline-none">
+                <span id="lbl_riseHint" class="text-[10px] text-slate-500">小段EL + この値</span>
+              </div>
+            </div>
+
+            <!-- 小段上の杭位置クイックボタン＆距離表示 -->
+            <div class="bg-white/90 border border-amber-200 rounded px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div id="benchStakePosInfo" class="font-mono-num text-slate-700">
+                小段位置：杭芯→小段前面 <strong>-</strong> / 法肩 <strong>-</strong>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] text-slate-500">小段へ杭移動:</span>
+                <button type="button" onclick="placeStakeOnBench(0.25)" class="px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded font-bold text-[10px]">前面+0.25m</button>
+                <button type="button" onclick="placeStakeOnBench(0.50)" class="px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded font-bold text-[10px]">中央</button>
+                <button type="button" onclick="placeStakeOnBench(0.75)" class="px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded font-bold text-[10px]">法尻手前</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 border-t border-amber-200/70 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">トンボ管理点</label>
+                <select id="inp_tomboRefEdge" onchange="updateCurrentStation('tomboRefEdge', this.value)"
+                  class="w-full font-bold text-xs bg-white border border-amber-300 rounded px-2 py-1">
+                  <option value="bottom">トンボ下端（抜下）</option>
+                  <option value="top">トンボ上端（抜天）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">抜き板幅 (mm)</label>
+                <input type="number" step="1" min="10" max="500" id="inp_nukiWidthMm" onchange="updateCurrentStation('nukiWidthMm', this.value)"
+                  class="w-full font-mono-num text-sm font-bold bg-white border border-amber-300 rounded px-2 py-1">
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-slate-700">抜き長 (m)</span>
+                  <button type="button" onclick="resetTomboLengthsToAuto()" class="text-[10px] text-sky-700 hover:underline font-semibold">交差長に戻す</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1 mt-0.5">
+                  <input type="number" step="0.01" id="inp_tomboFrontLen" onchange="updateTomboLength('tomboFrontLen', this.value)"
+                    title="杭前(山側)" class="w-full font-mono-num text-xs font-bold bg-white border border-amber-300 rounded px-1.5 py-0.5">
+                  <input type="number" step="0.01" id="inp_tomboBackLen" onchange="updateTomboLength('tomboBackLen', this.value)"
+                    title="杭後(車道側)" class="w-full font-mono-num text-xs font-bold bg-white border border-amber-300 rounded px-1.5 py-0.5">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ④ ブロック積擁壁・支持力対策工・傾斜基礎・止水コン・切土構造設定 -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-lg p-2.5 space-y-2 text-xs">
+            <div class="text-xs font-bold text-sky-950 flex items-center justify-between">
+              <span>🧱 【擁壁・傾斜基礎（図面8/22準拠）・止水コン・切土】</span>
+              <span class="text-[10px] font-normal text-sky-700">支持力工山側天端から切土開始</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">石積み天端 EL (m)</label>
+                <input type="number" step="0.001" id="inp_wallTopEL" onchange="updateCurrentStation('wallTopEL', this.value)"
+                  class="w-full font-mono-num font-bold bg-white border border-sky-300 rounded px-2 py-1">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">天端前面〜拡幅線離れ</label>
+                <input type="number" step="0.001" id="inp_wallTopSetback" onchange="updateCurrentStation('wallTopSetback', this.value)"
+                  class="w-full font-mono-num font-bold bg-white border border-sky-300 rounded px-2 py-1">
+                <span class="text-[10px] text-slate-500">拡幅線から山側へ(+)</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">石積み勾配 (1:n)</label>
+                <select id="inp_wallSlope" onchange="updateCurrentStation('wallSlope', parseFloat(this.value))"
+                  class="w-full font-mono-num bg-white border border-sky-300 rounded px-2 py-1">
+                  <option value="0.5">1:0.5 (基礎1.28m / 転び底)</option>
+                  <option value="0.4">1:0.4 (基礎1.28m / 転び底)</option>
+                  <option value="0.51">1:0.5 (H≦3m 基礎0.96m)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">支持力工厚 / 前趾厚(m)</label>
+                <div class="grid grid-cols-2 gap-1">
+                  <input type="number" step="0.01" id="inp_matThickness" onchange="updateCurrentStation('matThickness', this.value)"
+                    title="支持力対策工厚さ(m)" class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                  <input type="number" step="0.01" id="inp_baseConcThickness" onchange="updateCurrentStation('baseConcThickness', this.value)"
+                    title="基礎コンクリート前趾厚さ(m)" class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">支持力工幅 / 基礎コン幅</label>
+                <div class="grid grid-cols-2 gap-1">
+                  <input type="number" step="0.01" id="inp_matWidth" onchange="updateCurrentStation('matWidth', this.value)"
+                    title="支持力対策工幅(m)" class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                  <input type="number" step="0.01" id="inp_baseConcWidth" onchange="updateCurrentStation('baseConcWidth', this.value)"
+                    title="基礎コンクリート幅(m)" class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">止水コン高さ / 幅 (m)</label>
+                <div class="grid grid-cols-2 gap-1">
+                  <input type="number" step="0.01" id="inp_waterstopHeight" onchange="updateCurrentStation('waterstopHeight', this.value)"
+                    title="天端からの止水コン高さ(m)" class="w-full font-mono-num bg-white border border-teal-400 rounded px-1.5 py-1">
+                  <input type="number" step="0.01" id="inp_waterstopWidth" onchange="updateCurrentStation('waterstopWidth', this.value)"
+                    title="止水コン幅(m)" class="w-full font-mono-num bg-white border border-teal-400 rounded px-1.5 py-1">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">小段天端 EL / 幅 (m)</label>
+                <div class="grid grid-cols-2 gap-1">
+                  <input type="number" step="0.001" id="inp_benchEL" onchange="updateCurrentStation('benchEL', this.value)"
+                    class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                  <input type="number" step="0.01" id="inp_benchWidth" onchange="updateCurrentStation('benchWidth', this.value)"
+                    class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">小段設定 / 切土勾配</label>
+                <div class="grid grid-cols-2 gap-1">
+                  <select id="inp_benchMode" onchange="updateCurrentStation('benchMode', this.value)"
+                    class="w-full bg-white border border-sky-300 rounded px-1 py-1 text-[11px]">
+                    <option value="auto">自動(5m毎)</option>
+                    <option value="yes">あり</option>
+                    <option value="no">なし</option>
+                  </select>
+                  <input type="number" step="0.05" id="inp_cutSlope" onchange="updateCurrentStation('cutSlope', this.value)"
+                    title="切土勾配 1:n" class="w-full font-mono-num bg-white border border-sky-300 rounded px-1.5 py-1">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-700 mb-0.5">道路計画高 FH</label>
+                <input type="number" step="0.001" id="inp_roadFH" onchange="updateCurrentStation('roadFH', this.value)"
+                  class="w-full font-mono-num bg-white border border-slate-300 rounded px-1.5 py-1">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1 border-t border-sky-200">
+              <div>
+                <label class="block text-[10px] font-medium text-slate-600">既設矢板X (m)</label>
+                <input type="number" step="0.01" id="inp_sheetPileX" onchange="updateCurrentStation('sheetPileX', this.value)"
+                  class="w-full font-mono-num bg-white border border-slate-300 rounded px-1.5 py-0.5">
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[10px] font-medium text-slate-600">備考・施工メモ</label>
+                <input type="text" id="inp_note" onchange="updateCurrentStation('note', this.value)"
+                  class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 選択測点の現場設置計算結果カード -->
+        <div id="quickCalcCard" class="bg-slate-900 text-slate-100 rounded-lg p-3 text-xs space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- 下段：全測点 丁張設置早見表 -->
+    <div id="tablePanel" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+      <div class="bg-slate-800 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-sm">📋 全測点 切土・擁壁 丁張設置早見表（単位：m）</h2>
+          <span class="text-[11px] bg-slate-700 text-slate-200 px-2 py-0.5 rounded no-print">行クリックで測点切替</span>
+        </div>
+        <div class="text-[11px] text-slate-300 font-mono-num">
+          元基準：ブロック背中 X=0.000m ／ 離れは「管理基準点（釘位置）」基準で算出
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-300 text-[11px]">
+              <th rowspan="2" class="py-1.5 px-2 border-r border-slate-300 font-bold text-center sticky left-0 bg-slate-100 z-10">測点</th>
+              <th rowspan="2" class="py-1.5 px-2 border-r border-slate-300 text-right">追加距離</th>
+              <th colspan="4" class="py-1 px-2 border-r border-slate-300 text-center bg-sky-50 text-sky-900 font-bold">擁壁・場所別床付構造 (EL / 基準釘離れ)</th>
+              <th colspan="4" class="py-1 px-2 border-r border-slate-300 text-center bg-amber-50 text-amber-900 font-bold">丁張杭・トンボ貫 管理値</th>
+              <th colspan="3" class="py-1 px-2 border-r border-slate-300 text-center bg-emerald-50 text-emerald-900 font-bold">小段・切土法面 杭芯からの離れ</th>
+              <th rowspan="2" class="py-1.5 px-2 text-left">施工区分・備考</th>
+            </tr>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-300 text-[10px]">
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-sky-50/50">基礎床付EL<br>(支持力下端)</th>
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-sky-50/50">小段床付EL<br>(設定時)</th>
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-sky-50/50 font-bold text-sky-900">基礎コン前面<br>基準釘離れ</th>
+              <th class="py-1 px-1.5 border-r border-slate-300 text-right bg-sky-50/50">石積み天端<br>EL</th>
+
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-amber-50/50 font-bold text-rose-800">杭芯離れ<br>(基準釘から)</th>
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-amber-50/50">杭天EL</th>
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-amber-50/50">貫管理EL</th>
+              <th class="py-1 px-1.5 border-r border-slate-300 text-right bg-amber-50/50">杭天→管理点<br>(下がり)</th>
+
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-emerald-50/50 font-bold text-emerald-900">杭芯→小段前面<br>離れ</th>
+              <th class="py-1 px-1.5 border-r border-slate-200 text-right bg-emerald-50/50 font-bold text-emerald-900">杭芯→小段奥<br>(上段法尻)</th>
+              <th class="py-1 px-1.5 border-r border-slate-300 text-right bg-emerald-50/50 font-bold text-purple-900">杭芯→最終法肩<br>離れ</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody" class="divide-y divide-slate-200 font-mono-num"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 一括設定モーダル -->
+  <div id="batchModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="bg-slate-800 text-white px-4 py-3 flex justify-between items-center">
+        <h3 class="font-bold text-sm">⚙️ 全測点 一括設定・初期値リセット</h3>
+        <button onclick="closeBatchModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-4 text-xs">
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+          <div class="font-bold text-slate-700">全測点への一括条件反映</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 mb-1">管理基準点（釘）X座標 (m)</label>
+              <input type="number" step="0.001" id="batch_refNailX" value="0.200" class="w-full font-mono-num border border-slate-300 rounded px-2 py-1.5">
+              <span class="text-[10px] text-slate-500">元基準(ブロック背中0)からの山側距離</span>
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">高さ基準モード</label>
+              <select id="batch_tomboBaseMode" class="w-full font-bold border border-slate-300 rounded px-2 py-1.5 bg-white">
+                <option value="bench">小段天端基準</option>
+                <option value="excavation">基礎床付基準</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">基準からの上がり高さ (m)</label>
+              <input type="number" step="0.001" id="batch_tomboRise" value="0.300" class="w-full font-mono-num border border-slate-300 rounded px-2 py-1.5">
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">抜き板幅 (mm)</label>
+              <input type="number" step="1" id="batch_nukiWidthMm" value="90" class="w-full font-mono-num border border-slate-300 rounded px-2 py-1.5">
+            </div>
+          </div>
+          <button onclick="applyBatchSettings()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded-lg transition mt-2">
+            上記条件を全測点に一括反映する
+          </button>
+        </div>
+
+        <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+          <button onclick="resetToDefault()" class="text-rose-600 hover:text-rose-700 font-semibold underline">
+            図面初期値（設計データ）に完全リセット
+          </button>
+          <button onclick="closeBatchModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-1.5 rounded-lg font-medium">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 初期データ定義（図面_2.pdf 横断図 4/22〜6/22・標準図 8/22・展開図 9/22 反映済）
+    //    ・NO.3 の roadFH を図面値 41.982 に修正
+    //    ・石積基礎の床付（余掘り幅）＆ 小段の床付（EL/幅/横断勾配）を追加
+    // =========================================================================
+    const STAKE_WIDTH_M = 0.048;
+
+    function buildDefaultGroundProfile(roadFH, sheetPileX, groundEL) {
+      const sp = sheetPileX > 0 ? sheetPileX : 0.800;
+      return [
+        { x: 0.000, el: roadFH },
+        { x: sp, el: parseFloat((roadFH + 0.02).toFixed(3)) },
+        { x: parseFloat((sp + 0.25).toFixed(3)), el: parseFloat((groundEL - 0.15).toFixed(3)) },
+        { x: 9.500, el: groundEL },
+        { x: 12.500, el: parseFloat((groundEL + 0.05).toFixed(3)) }
+      ];
+    }
+
+    const DEFAULT_STATIONS = [
+      {
+        id: 'NO.0', name: 'NO.0', dist: 0.000,
+        refNailX: 0.200, refNailEL: 41.815, sidewalkWidthLineX: 2.000,
+        roadFH: 41.811, excavationEL: 41.600, wallTopEL: 42.100, groundEL: 42.300,
+        baseBedFrontMargin: 0.20, baseBedBackMargin: 0.20,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.4, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.700, baseConcThickness: 0.350, waterstopHeight: 0.300, waterstopWidth: 0.250,
+        cutSlope: 0.6, benchMode: 'no', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 2.500, stakeTopEL: 42.600,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '工事起点・すりつけ部 (FH=41.811)'
+      },
+      {
+        id: 'NO.1', name: 'NO.1', dist: 10.000,
+        refNailX: 0.200, refNailEL: 41.928, sidewalkWidthLineX: 2.000,
+        roadFH: 41.924, excavationEL: 41.300, wallTopEL: 45.000, groundEL: 45.100,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.4, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.750, baseConcThickness: 0.350, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.200, stakeTopEL: 42.750,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '1ブロック区間 n=1:0.4 支持力W=1.28m'
+      },
+      {
+        id: 'NO.2', name: 'NO.2', dist: 20.000,
+        refNailX: 0.200, refNailEL: 41.960, sidewalkWidthLineX: 2.000,
+        roadFH: 41.956, excavationEL: 41.060, wallTopEL: 43.999, groundEL: 44.300,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.51, matWidth: 0.960, matThickness: 0.300,
+        baseConcWidth: 0.650, baseConcThickness: 0.300, waterstopHeight: 0.300, waterstopWidth: 0.250,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.100, stakeTopEL: 42.750,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '小型重力式擁壁〜2ブロック境界 W=0.96m'
+      },
+      {
+        id: 'NO.3', name: 'NO.3', dist: 30.000,
+        refNailX: 0.200, refNailEL: 41.986, sidewalkWidthLineX: 2.000,
+        roadFH: 41.982, excavationEL: 41.060, wallTopEL: 44.671, groundEL: 44.850,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.750, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.300, stakeTopEL: 42.800,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '標準断面(2/22) n=1:0.5 FH=41.982'
+      },
+      {
+        id: 'NO.4', name: 'NO.4', dist: 40.000,
+        refNailX: 0.200, refNailEL: 41.976, sidewalkWidthLineX: 2.000,
+        roadFH: 41.972, excavationEL: 40.960, wallTopEL: 46.235, groundEL: 46.500,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.800, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.400, stakeTopEL: 42.800,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '支持力工W=1.28mへ移行'
+      },
+      {
+        id: 'NO.5', name: 'NO.5', dist: 50.000,
+        refNailX: 0.200, refNailEL: 41.983, sidewalkWidthLineX: 2.000,
+        roadFH: 41.979, excavationEL: 40.960, wallTopEL: 47.920, groundEL: 48.050,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 7.350, stakeTopEL: 47.160,
+        tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '段掘り区間 小段▽46.660(幅1.0m)'
+      },
+      {
+        id: 'NO.6', name: 'NO.6', dist: 60.000,
+        refNailX: 0.200, refNailEL: 41.985, sidewalkWidthLineX: 2.000,
+        roadFH: 41.981, excavationEL: 40.960, wallTopEL: 47.940, groundEL: 48.050,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 7.350, stakeTopEL: 47.160,
+        tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '標準断面(2/22) 最大切土部 小段▽46.660'
+      },
+      {
+        id: 'NO.7', name: 'NO.7', dist: 70.000,
+        refNailX: 0.200, refNailEL: 41.957, sidewalkWidthLineX: 2.000,
+        roadFH: 41.953, excavationEL: 40.960, wallTopEL: 47.290, groundEL: 47.550,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 7.350, stakeTopEL: 47.150,
+        tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '段掘り区間 小段▽46.660(幅1.0m)'
+      },
+      {
+        id: 'NO.8', name: 'NO.8', dist: 80.000,
+        refNailX: 0.200, refNailEL: 41.919, sidewalkWidthLineX: 2.000,
+        roadFH: 41.915, excavationEL: 40.960, wallTopEL: 47.280, groundEL: 47.500,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 7.350, stakeTopEL: 47.150,
+        tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '段掘り区間 小段▽46.660(幅1.0m)'
+      },
+      {
+        id: 'NO.8+6.670', name: 'NO.8+6.670', dist: 86.670,
+        refNailX: 0.200, refNailEL: 41.910, sidewalkWidthLineX: 2.000,
+        roadFH: 41.906, excavationEL: 40.960, wallTopEL: 47.217, groundEL: 47.450,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 7.350, stakeTopEL: 47.150,
+        tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '折れ点・段掘り区間 小段▽46.660'
+      },
+      {
+        id: 'NO.9', name: 'NO.9', dist: 90.000,
+        refNailX: 0.200, refNailEL: 41.902, sidewalkWidthLineX: 2.000,
+        roadFH: 41.898, excavationEL: 40.960, wallTopEL: 47.118, groundEL: 47.300,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 7.350, stakeTopEL: 47.150,
+        tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '段掘り終点付近 小段▽46.660'
+      },
+      {
+        id: 'NO.10', name: 'NO.10', dist: 100.000,
+        refNailX: 0.200, refNailEL: 41.861, sidewalkWidthLineX: 2.000,
+        roadFH: 41.857, excavationEL: 41.360, wallTopEL: 44.936, groundEL: 45.100,
+        baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
+        baseConcWidth: 0.750, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.300, stakeTopEL: 42.650,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: 'H=3〜5m区間（1段切土）'
+      },
+      {
+        id: 'NO.11', name: 'NO.11', dist: 110.000,
+        refNailX: 0.200, refNailEL: 41.830, sidewalkWidthLineX: 2.000,
+        roadFH: 41.826, excavationEL: 41.360, wallTopEL: 43.682, groundEL: 43.900,
+        baseBedFrontMargin: 0.20, baseBedBackMargin: 0.20,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.51, matWidth: 0.960, matThickness: 0.300,
+        baseConcWidth: 0.650, baseConcThickness: 0.300, waterstopHeight: 0.300, waterstopWidth: 0.250,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.100, stakeTopEL: 42.650,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '4ブロック H=3m以下 支持力W=0.96m'
+      },
+      {
+        id: 'NO.12', name: 'NO.12', dist: 120.000,
+        refNailX: 0.200, refNailEL: 41.751, sidewalkWidthLineX: 2.000,
+        roadFH: 41.747, excavationEL: 41.550, wallTopEL: 42.260, groundEL: 42.400,
+        baseBedFrontMargin: 0.20, baseBedBackMargin: 0.20,
+        useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
+        wallTopSetback: 0.171, wallSlope: 0.51, matWidth: 0.960, matThickness: 0.300,
+        baseConcWidth: 0.650, baseConcThickness: 0.300, waterstopHeight: 0.300, waterstopWidth: 0.250,
+        cutSlope: 0.6, benchMode: 'no', benchEL: 46.660, benchWidth: 1.000,
+        stakeX: 3.000, stakeTopEL: 42.550,
+        tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
+        tomboFrontLen: null, tomboBackLen: null,
+        sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
+        sheetPileX: 0.800, note: '工事終点・すりつけ部 (FH=41.747)'
+      }
+    ];
+
+    const STORAGE_KEY = 'chouhari_seya401_v7';
+    const STATE_KEY = 'chouhari_seya401_state_v7';
+    const UI_PREF_KEY = 'chouhari_seya401_uipref_v7';
+
+    let stations = [];
+    let currentIdx = 6;
+    let popoutMode = null;
+
+    // UI・ラベルカスタマイズ状態
+    let customLabelOffsets = {};   // { "NO.6_key": { dx, dy } }
+    let customAnchorOffsets = {};  // { "NO.6_key": { ax, ay } } 引き出し線矢印先（アンカー点）のワールド座標またはオフセット
+    let hiddenLabels = {};         // { "NO.6_key": true }
+    let customDimsByStation = {};  // { "NO.6": [ { id, p1:{x,el,type}, p2:{x,el,type}, offsetPx } ] }
+    let labelFontScale = 1.0;      // 文字サイズ倍率 (0.60 〜 1.70)
+
+    // CADズーム＆パン状態
+    let cadZoom = 1.0;
+    let cadPanX = 0;
+    let cadPanY = 0;
+    let isPanning = false;
+    let panStartClientX = 0;
+    let panStartClientY = 0;
+    let panStartViewX = 0;
+    let panStartViewY = 0;
+
+    // SHIFT + 文字ドラッグ状態
+    let draggingLabelKey = null;
+    let labelDragStartClientX = 0;
+    let labelDragStartClientY = 0;
+    let labelDragStartDx = 0;
+    let labelDragStartDy = 0;
+
+    // 引き出し線矢印先端ドラッグ状態
+    let draggingAnchorKey = null;
+
+    // 現況地山マウス編集状態
+    let isGroundEditMode = false;
+    let draggingGroundPtIdx = -1;
+    let lastSvgTransform = null;
+
+    // 不要文字非表示モード
+    let isHideLabelMode = false;
+
+    // 任意寸法線作図＆スナップ状態
+    let isCustomDimMode = false;
+    let customDimStep = 0; // 0:待機, 1:1点目確定済(2点目待ち)
+    let customDimP1 = null;
+    let activeSnapPoint = null; // { x, el, type: 'endpoint'|'midpoint'|'intersection', label }
+    let lastSnapCandidates = [];
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('chouhari_seya401_sync_v7') : null;
+
+    function normalizeStation(raw) {
+      const base = DEFAULT_STATIONS[6];
+      const toNum = (v, fallback) => {
+        const n = Number(v);
+        return (v !== null && v !== '' && !isNaN(n) && isFinite(n)) ? n : fallback;
+      };
+      const roadFH = toNum(raw.roadFH, base.roadFH);
+      const groundEL = toNum(raw.groundEL, base.groundEL);
+      const sheetPileX = toNum(raw.sheetPileX, 0.800);
+      const benchEL = toNum(raw.benchEL, base.benchEL);
+
+      let gp = Array.isArray(raw.groundProfile) && raw.groundProfile.length >= 2
+        ? raw.groundProfile.map(p => ({ x: toNum(p.x, 0), el: toNum(p.el, groundEL) }))
+        : buildDefaultGroundProfile(roadFH, sheetPileX, groundEL);
+      gp.sort((a, b) => a.x - b.x);
+
+      const frontLenNum = toNum(raw.tomboFrontLen, NaN);
+      const backLenNum = toNum(raw.tomboBackLen, NaN);
+
+      return {
+        ...base,
+        ...raw,
+        dist: toNum(raw.dist, base.dist),
+        refNailX: toNum(raw.refNailX, 0.200),
+        refNailEL: toNum(raw.refNailEL, parseFloat((roadFH + 0.004).toFixed(3))),
+        sidewalkWidthLineX: toNum(raw.sidewalkWidthLineX, 2.000),
+        roadFH,
+        excavationEL: toNum(raw.excavationEL, base.excavationEL),
+        baseBedFrontMargin: toNum(raw.baseBedFrontMargin, 0.25),
+        baseBedBackMargin: toNum(raw.baseBedBackMargin, 0.25),
+        useBenchBed: Boolean(raw.useBenchBed),
+        benchBedEL: toNum(raw.benchBedEL, parseFloat((benchEL - 0.020).toFixed(3))),
+        benchBedWidth: toNum(raw.benchBedWidth, 1.15),
+        benchBedSlopePct: toNum(raw.benchBedSlopePct, 2.0),
+        wallTopEL: toNum(raw.wallTopEL, base.wallTopEL),
+        groundEL,
+        wallTopSetback: toNum(raw.wallTopSetback, 0.171),
+        wallSlope: toNum(raw.wallSlope, base.wallSlope),
+        matWidth: toNum(raw.matWidth, 1.280),
+        matThickness: toNum(raw.matThickness, 0.300),
+        baseConcWidth: toNum(raw.baseConcWidth, 0.850),
+        baseConcThickness: toNum(raw.baseConcThickness, 0.400),
+        waterstopHeight: toNum(raw.waterstopHeight, 0.500),
+        waterstopWidth: toNum(raw.waterstopWidth, 0.300),
+        cutSlope: toNum(raw.cutSlope, 0.6),
+        benchEL,
+        benchWidth: toNum(raw.benchWidth, base.benchWidth),
+        stakeX: toNum(raw.stakeX, base.stakeX),
+        stakeTopEL: toNum(raw.stakeTopEL, base.stakeTopEL),
+        sheetPileX,
+        nukiWidthMm: toNum(raw.nukiWidthMm, 90),
+        tomboBaseMode: raw.tomboBaseMode === 'excavation' ? 'excavation' : 'bench',
+        tomboRiseFromToe: toNum(raw.tomboRiseFromToe, 0.300),
+        tomboRefEdge: raw.tomboRefEdge === 'top' ? 'top' : 'bottom',
+        tomboFrontLen: !isNaN(frontLenNum) ? frontLenNum : null,
+        tomboBackLen: !isNaN(backLenNum) ? backLenNum : null,
+        sidewalkSlopePct: toNum(raw.sidewalkSlopePct, 1.0),
+        sidewalkAdvanceLen: toNum(raw.sidewalkAdvanceLen, 2.000),
+        groundProfile: gp
+      };
+    }
+
+    function sampleGroundELAtX(groundProfile, x) {
+      if (!groundProfile || groundProfile.length === 0) return 48.0;
+      if (x <= groundProfile[0].x) return groundProfile[0].el;
+      const last = groundProfile[groundProfile.length - 1];
+      if (x >= last.x) return last.el;
+      for (let i = 0; i < groundProfile.length - 1; i++) {
+        const p1 = groundProfile[i];
+        const p2 = groundProfile[i + 1];
+        if (x >= p1.x && x <= p2.x) {
+          const dx = p2.x - p1.x;
+          if (Math.abs(dx) < 1e-9) return p1.el;
+          const t = (x - p1.x) / dx;
+          return p1.el + t * (p2.el - p1.el);
+        }
+      }
+      return last.el;
+    }
+
+    function intersectSlopeWithGround(startX, startEL, cutSlope, groundProfile, fallbackGroundEL) {
+      const slopeLineX = (el) => startX + (el - startEL) * cutSlope;
+      if (groundProfile && groundProfile.length >= 2) {
+        for (let i = 0; i < groundProfile.length - 1; i++) {
+          const p1 = groundProfile[i];
+          const p2 = groundProfile[i + 1];
+          const f1 = p1.x - slopeLineX(p1.el);
+          const f2 = p2.x - slopeLineX(p2.el);
+          if ((f1 <= 0 && f2 >= 0) || (f1 >= 0 && f2 <= 0)) {
+            const denom = f1 - f2;
+            const t = Math.abs(denom) > 1e-9 ? (f1 / denom) : 0;
+            const ix = p1.x + t * (p2.x - p1.x);
+            const iel = p1.el + t * (p2.el - p1.el);
+            if (iel >= startEL - 1e-6) {
+              return { x: ix, el: iel };
+            }
+          }
+        }
+      }
+      const h = Math.max(0, fallbackGroundEL - startEL);
+      return { x: startX + h * cutSlope, el: fallbackGroundEL };
+    }
+
+    // =========================================================================
+    // 2. 幾何・石積み構造（図面8/22 転び底付き傾斜基礎）・場所別床付・トンボ計算
+    //    ・図面8/22 ブロック積擁壁標準図のとおり、基礎コンクリート上面（および底面転び）は
+    //      擁壁法面（1:n）と直交する傾斜（転び勾配 = n : 1、すなわち水平1に対し垂直n）を持つ。
+    //      前趾高 = baseConcThickness、後趾側へ向けて基礎上面・底面が傾斜する台形断面。
+    // =========================================================================
+    // 図面8/22（image_3e82d9.png / image_706cd9.png）高さ・勾配別 4区分マスター寸法（単位：m）
+    // ※道路側（前面）が高く（350/300/400mm）、水平100mmの点から石積前面（1:n）と直角に山側へ下がり、山側（背面）が低い（164/99/150mm）
+    function getWallSectionSpec(wallSlope, approxHeight) {
+      // 区分1: n=1:0.4 H=5m以下 (NO.0, NO.1)
+      if (Math.abs(wallSlope - 0.4) < 0.02) {
+        return {
+          code: 'n=1:0.4 H≦5m',
+          n: 0.4,
+          blockDepth: 0.350,      // コンクリートブロック控え長 350mm
+          backConcThick: 0.150,   // 裏込コンクリート厚 150mm (法面直角方向)
+          backStoneThick: 0.300,  // 裏込砕石 RC-40 厚 300mm (法面直角方向)
+          capWidth: 0.862,        // 天端コンクリート全幅 862mm
+          capThick: 0.100,        // 天端コンクリート厚 100mm
+          capDepthPerp: 0.175,    // 法面直角方向の垂れ下がり深さ 175mm
+          capArea: 0.077,         // 天端コンクリート断面積 A=0.077m2
+          baseHFront: 0.350,      // 基礎コンクリート前面（道路側）高さ 350mm
+          baseHBack: 0.164,       // 基礎コンクリート背面（山側）高さ 164mm
+          baseStepFront: 0.100,   // 前面上端から石積前面までの水平幅 100mm
+          baseWidth: 0.564,       // 基礎コンクリート底面幅 564mm
+          matWidth: 1.280,        // 支持力対策工幅 1280mm
+          matThick: 0.300         // 支持力対策工厚 300mm
+        };
+      }
+      // 区分2: n=1:0.5 H=3m以下 (NO.2, NO.11, NO.12)
+      if (approxHeight <= 3.000) {
+        return {
+          code: 'n=1:0.5 H≦3m',
+          n: 0.5,
+          blockDepth: 0.350,      // コンクリートブロック控え長 350mm
+          backConcThick: 0.100,   // 裏込コンクリート厚 100mm (法面直角方向)
+          backStoneThick: 0.300,  // 裏込砕石 RC-40 厚 300mm (法面直角方向)
+          capWidth: 0.839,        // 天端コンクリート全幅 839mm
+          capThick: 0.100,        // 天端コンクリート厚 100mm
+          capDepthPerp: 0.175,    // 法面直角方向の垂れ下がり深さ 175mm
+          capArea: 0.075,         // 天端コンクリート断面積 A=0.075m2
+          baseHFront: 0.300,      // 基礎コンクリート前面（道路側）高さ 300mm
+          baseHBack: 0.099,       // 基礎コンクリート背面（山側）高さ 99mm
+          baseStepFront: 0.100,   // 前面上端から石積前面までの水平幅 100mm
+          baseWidth: 0.502,       // 基礎コンクリート底面幅 502mm
+          matWidth: 0.960,        // 支持力対策工幅 960mm
+          matThick: 0.300         // 支持力対策工厚 300mm
+        };
+      }
+      // 区分3: n=1:0.5 H=3〜5m (NO.3, NO.10)
+      if (approxHeight < 5.000) {
+        return {
+          code: 'n=1:0.5 H=3〜5m',
+          n: 0.5,
+          blockDepth: 0.350,      // コンクリートブロック控え長 350mm
+          backConcThick: 0.150,   // 裏込コンクリート厚 150mm (法面直角方向)
+          backStoneThick: 0.300,  // 裏込砕石 RC-40 厚 300mm (法面直角方向)
+          capWidth: 0.894,        // 天端コンクリート全幅 894mm
+          capThick: 0.100,        // 天端コンクリート厚 100mm
+          capDepthPerp: 0.175,    // 法面直角方向の垂れ下がり深さ 175mm
+          capArea: 0.081,         // 天端コンクリート断面積 A=0.081m2
+          baseHFront: 0.400,      // 基礎コンクリート前面（道路側）高さ 400mm
+          baseHBack: 0.150,       // 基礎コンクリート背面（山側）高さ 150mm
+          baseStepFront: 0.100,   // 前面上端から石積前面までの水平幅 100mm
+          baseWidth: 0.600,       // 基礎コンクリート底面幅 600mm
+          matWidth: 1.280,        // 支持力対策工幅 1280mm
+          matThick: 0.300         // 支持力対策工厚 300mm
+        };
+      }
+      // 区分4: n=1:0.5 H=5m以上 (NO.4〜NO.9)
+      return {
+        code: 'n=1:0.5 H≧5m',
+        n: 0.5,
+        blockDepth: 0.350,      // コンクリートブロック控え長 350mm
+        backConcThick: 0.200,   // 裏込コンクリート厚 200mm (法面直角方向)
+        backStoneThick: 0.300,  // 裏込砕石 RC-40 厚 300mm (法面直角方向)
+        capWidth: 0.950,        // 天端コンクリート全幅 950mm
+        capThick: 0.100,        // 天端コンクリート厚 100mm
+        capDepthPerp: 0.175,    // 法面直角方向の垂れ下がり深さ 175mm
+        capArea: 0.087,         // 天端コンクリート断面積 A=0.087m2
+        baseHFront: 0.400,      // 基礎コンクリート前面（道路側）高さ 400mm
+        baseHBack: 0.150,       // 基礎コンクリート背面（山側）高さ 150mm
+        baseStepFront: 0.100,   // 前面上端から石積前面までの水平幅 100mm
+        baseWidth: 0.600,       // 基礎コンクリート底面幅 600mm
+        matWidth: 1.280,        // 支持力対策工幅 1280mm
+        matThick: 0.300         // 支持力対策工厚 300mm
+      };
+    }
+
+    // 2本の直線（各々1点と方向ベクトル）の交点を求めるヘルパー
+    function intersectLines(p1, d1, p2, d2) {
+      const det = d1.x * d2.y - d1.y * d2.x;
+      if (Math.abs(det) < 1e-9) return { x: p1.x, el: p1.y };
+      const t = ((p2.x - p1.x) * d2.y - (p2.y - p1.y) * d2.x) / det;
+      return { x: p1.x + t * d1.x, el: p1.y + t * d1.y };
+    }
+
+    // =========================================================================
+    // 2. 幾何・石積み構造（図面8/22 image_3e82d9.png / image_706cd9.png 完全準拠）計算
+    // =========================================================================
+    function calcStationGeometry(st) {
+      const CUT_SLOPE = st.cutSlope || 0.6;
+      const wallSlopeVal = (st.wallSlope === 0.51) ? 0.5 : (st.wallSlope || 0.5);
+
+      // 1. 基準（歩車道ブロック背中 X=0.000m）と計画歩道（基準釘から1.0%勾配で2.000m進み石積前面へ接続）
+      const curbBackX = 0.000;
+      const refNailX = st.refNailX ?? 0.200;
+      const refNailEL = st.refNailEL ?? (st.roadFH + 0.004);
+      const sidewalkSlope = (st.sidewalkSlopePct || 1.0) / 100.0;
+      const sidewalkAdvance = st.sidewalkAdvanceLen || 2.000;
+
+      const sidewalkWallX = parseFloat((refNailX + sidewalkAdvance).toFixed(3));
+      const sidewalkWallEL = parseFloat((refNailEL + sidewalkAdvance * sidewalkSlope).toFixed(3));
+      const sidewalkIntersectEL = sidewalkWallEL;
+
+      // 2. 既設軽量鋼矢板位置（現地実測決定値：80cm = 0.800m）
+      const sheetPileX = st.sheetPileX ?? 0.800;
+
+      // 3. 高さ区分判定＆図面8/22マスター寸法取得
+      const wallTopEL = st.wallTopEL;
+      const matBotEL = st.excavationEL;
+      const approxH = Math.max(0.5, wallTopEL - (matBotEL + 0.300 + 0.350));
+      const spec = getWallSectionSpec(wallSlopeVal, approxH);
+      const n = spec.n;
+
+      const matWidth = st.matWidth || spec.matWidth;
+      const matThickness = st.matThickness || spec.matThick;
+      const matTopEL = parseFloat((matBotEL + matThickness).toFixed(3));
+
+      // 4. 基礎コンクリート（image_3e82d9.png / image_706cd9.png 準拠）
+      //    ・前面（道路側・左）高さ = spec.baseHFront (350/300/400mm)
+      //    ・前面上端から山側（右）へ水平に 100mm 進んだ点 P2 が石積前面下端
+      //    ・P2 から石積前面（1:n）と直角の方向（ベクトル (1, -n)）で山側へ下がり、
+      //      基礎底面幅 spec.baseWidth (564/502/600mm) の終端（山側高さ spec.baseHBack = 164/99/150mm）に至る
+      const baseFrontBotEL = matTopEL;
+      const baseFrontTopEL = parseFloat((baseFrontBotEL + spec.baseHFront).toFixed(3));
+      const baseBackBotEL  = matTopEL;
+
+      // 石積前面ラインは歩道交点 (sidewalkWallX, sidewalkWallEL) を通り、勾配 1:n (dx/dy = n) で伸びる
+      const wallFrontToeEL = baseFrontTopEL;
+      const wallFrontToeX = parseFloat((sidewalkWallX - (sidewalkWallEL - wallFrontToeEL) * n).toFixed(3));
+      const wallFrontTopX = parseFloat((sidewalkWallX + (wallTopEL - sidewalkWallEL) * n).toFixed(3));
+      const wallHeight = Math.max(0.3, wallTopEL - wallFrontToeEL);
+
+      const baseFrontX = parseFloat((wallFrontToeX - spec.baseStepFront).toFixed(3));
+      const p2X = wallFrontToeX;
+      const p2EL = baseFrontTopEL;
+      const baseBackX = parseFloat((baseFrontX + spec.baseWidth).toFixed(3));
+
+      // P2 から右下へ石積前面に直角（水平1に対し下り -n）で baseBackX まで下がる
+      const slopeDrop = (baseBackX - p2X) * n;
+      const baseBackSlopeTopEL = parseFloat((p2EL - slopeDrop).toFixed(3));
+
+      const baseConcPolygon = [
+        { x: baseFrontX, el: baseFrontBotEL },
+        { x: baseFrontX, el: baseFrontTopEL },
+        { x: p2X,        el: p2EL },
+        { x: baseBackX,  el: baseBackSlopeTopEL },
+        { x: baseBackX,  el: baseBackBotEL }
+      ];
+
+      // 5. 支持力対策工（マット系：基礎コンクリート下に左右均等振り分けで配置）
+      const baseCenterX = (baseFrontX + baseBackX) / 2;
+      const matFrontX = parseFloat((baseCenterX - matWidth / 2).toFixed(3));
+      const matBackX  = parseFloat((baseCenterX + matWidth / 2).toFixed(3));
+
+      // 石積基礎の床付掘削ライン
+      const baseBedFrontX = matFrontX - (st.baseBedFrontMargin || 0.25);
+      const baseBedBackX  = matBackX + (st.baseBedBackMargin || 0.25);
+      const baseBedEL     = matBotEL;
+
+      // 6. 石積み本体・裏込コンクリート・裏込砕石・天端コンクリートの平行ライン計算
+      // 法面方向ベクトル (n, 1) に対し、山側への法線単位ベクトル（基礎上面と平行！）:
+      // nx = 1 / sqrt(1 + n^2), ny = -n / sqrt(1 + n^2)
+      const normLen = Math.hypot(1, n);
+      const nx = 1 / normLen;
+      const ny = -n / normLen;
+
+      const dBlock = spec.blockDepth;                               // 0.350m
+      const dBackConc = spec.blockDepth + spec.backConcThick;       // 0.350 + (0.150/0.100/0.150/0.200)
+      const dBackStone = dBackConc + spec.backStoneThick;           // + 0.300m
+
+      const pBlockBackRef = { x: p2X + dBlock * nx,     y: p2EL + dBlock * ny };
+      const pConcBackRef  = { x: p2X + dBackConc * nx,  y: p2EL + dBackConc * ny };
+      const pStoneBackRef = { x: p2X + dBackStone * nx, y: p2EL + dBackStone * ny };
+
+      const dirSlope = { x: n, y: 1 };      // 石積法面平行ベクトル
+      const dirHoriz = { x: 1, y: 0 };      // 水平ベクトル
+      const dirBaseSlope = { x: 1, y: -n }; // 基礎上面（法面直角・右下下がり）ベクトル
+
+      // 基礎上面（P2 から右下へ下がる面）と各境界線の交点（ブロック積と裏込コンは基礎傾斜面上に直角に載る）
+      const blockBackBot = intersectLines(pBlockBackRef, dirSlope, { x: p2X, y: p2EL }, dirBaseSlope);
+      const concBackBot  = intersectLines(pConcBackRef,  dirSlope, { x: p2X, y: p2EL }, dirBaseSlope);
+      // 裏込砕石背面は基礎背面高さ（baseBackSlopeTopEL）の水平線まで下りる（image_3e82d9.png準拠）
+      const stoneBackBot = intersectLines(pStoneBackRef, dirSlope, { x: baseBackX, y: baseBackSlopeTopEL }, dirHoriz);
+
+      // 天端コンクリート（作図手順：天端前面の水平線・100mm下水平線・350/裏込コン/裏込砕石オフセット線による構成）
+      const capTopEL = wallTopEL;
+      const capBotEL = parseFloat((wallTopEL - spec.capThick).toFixed(3));
+      const capFrontTopX = wallFrontTopX;
+      const capFrontBotX = parseFloat((capFrontTopX - spec.capThick * n).toFixed(3));
+
+      // 天端水平線 (el = capTopEL) 上の「石積350mm」「裏込コン」「裏込砕石」各ラインとの交点
+      const blockBackCapTop = intersectLines(pBlockBackRef, dirSlope, { x: 0, y: capTopEL }, dirHoriz);
+      const concBackCapTop  = intersectLines(pConcBackRef,  dirSlope, { x: 0, y: capTopEL }, dirHoriz);
+      const stoneBackCapTop = intersectLines(pStoneBackRef, dirSlope, { x: 0, y: capTopEL }, dirHoriz);
+
+      // 天端前面から水平に引いた線と裏込砕石の山側線の交点X（仕様の天端全幅と整合）
+      const capBackTopX = parseFloat((capFrontTopX + spec.capWidth).toFixed(3));
+
+      // 100mm 下の水平線 (el = capBotEL) 上の各交点
+      const blockBackCapBot = intersectLines(pBlockBackRef, dirSlope, { x: 0, y: capBotEL }, dirHoriz);
+      const concBackCapBot  = intersectLines(pConcBackRef,  dirSlope, { x: 0, y: capBotEL }, dirHoriz);
+      const stoneBackCapBot = intersectLines(pStoneBackRef, dirSlope, { x: 0, y: capBotEL }, dirHoriz);
+
+      // 石積天端前面 (capFrontTopX, capTopEL) から石積前面と直角（勾配 n:1 下り、方向 (1, -n)）に引いた線と
+      // 天端水平線から 100mm 下の水平線 (el = capBotEL) との交点
+      const perpFromFrontTopAtCapBot = intersectLines({ x: capFrontTopX, y: capTopEL }, dirBaseSlope, { x: 0, y: capBotEL }, dirHoriz);
+
+      // 天端コンクリート閉合ポリゴン：
+      // ① 石積天端前面 (capFrontTopX, capTopEL)
+      // ② 天端水平線 右端（裏込砕石山側線交点側）(capBackTopX, capTopEL)
+      // ③ 裏込砕石山側線と 100mm下水平線の交点 (stoneBackCapBot.x, capBotEL)
+      // ④ 石積背面（350mmオフセット線）と 100mm下水平線の交点 (blockBackCapBot.x, capBotEL)
+      // ⑤ 石積天端前面から直角に引いた線と 100mm下水平線の交点 (perpFromFrontTopAtCapBot.x, capBotEL)
+      const capPolygon = [
+        { x: capFrontTopX, el: capTopEL },
+        { x: capBackTopX,  el: capTopEL },
+        { x: stoneBackCapBot.x, el: capBotEL },
+        { x: blockBackCapBot.x, el: capBotEL },
+        { x: perpFromFrontTopAtCapBot.x, el: capBotEL }
+      ];
+
+      // 天端コン下面 (el = capBotEL) から下へ続く石積350mm・裏込コン・裏込砕石の接続点
+      const capStoneJoinX = Math.max(stoneBackCapBot.x, capBackTopX);
+
+      // 7. 止水コンクリート（歩道高さより +300mm 以上、厚さ 100mm 水平、裏込砕石区画内に配置）
+      const wsRise = Math.max(0.300, st.waterstopHeight || 0.300);
+      const wsBotEL = parseFloat((sidewalkWallEL + wsRise).toFixed(3));
+      const wsTopEL = parseFloat((wsBotEL + 0.100).toFixed(3));
+
+      // 裏込コン背面〜裏込砕石背面の間に水平配置（石積みブロックには入らない）
+      const wsFrontBot = intersectLines(pConcBackRef,  dirSlope, { x: 0, y: wsBotEL }, dirHoriz);
+      const wsFrontTop = intersectLines(pConcBackRef,  dirSlope, { x: 0, y: wsTopEL }, dirHoriz);
+      const wsBackBot  = intersectLines(pStoneBackRef, dirSlope, { x: 0, y: wsBotEL }, dirHoriz);
+      const wsBackTop  = intersectLines(pStoneBackRef, dirSlope, { x: 0, y: wsTopEL }, dirHoriz);
+
+      // 8. 切土計画（支持力対策工の山側天端を起点とする）
+      const cutToeX = matBackX;
+      const cutToeEL = matTopEL;
+
+      const groundAtUpper = sampleGroundELAtX(st.groundProfile, cutToeX + 5.0);
+      const totalCutHeight = Math.max(0, groundAtUpper - cutToeEL);
+
+      let hasBench = false;
+      if (st.benchMode === 'yes') hasBench = true;
+      else if (st.benchMode === 'no') hasBench = false;
+      else hasBench = (totalCutHeight > 5.000) && (groundAtUpper > st.benchEL + 0.300);
+
+      let cutPoints = [];
+      let lowerTopX, lowerTopEL, upperToeX, upperToeEL, upperTopX, upperTopEL;
+
+      if (hasBench) {
+        lowerTopEL = st.benchEL;
+        const lowerH = Math.max(0, lowerTopEL - cutToeEL);
+        lowerTopX = cutToeX + lowerH * CUT_SLOPE;
+        upperToeX = lowerTopX + st.benchWidth;
+        upperToeEL = st.benchEL;
+        const shoulder = intersectSlopeWithGround(upperToeX, upperToeEL, CUT_SLOPE, st.groundProfile, st.groundEL);
+        upperTopX = shoulder.x;
+        upperTopEL = shoulder.el;
+        cutPoints = [
+          { x: cutToeX, el: cutToeEL, label: '切土起点(支持力工山側天端)' },
+          { x: lowerTopX, el: lowerTopEL, label: '小段前面(法肩)' },
+          { x: upperToeX, el: upperToeEL, label: '小段奥(上段法尻)' },
+          { x: upperTopX, el: upperTopEL, label: '最終法肩' }
+        ];
+      } else {
+        const shoulder = intersectSlopeWithGround(cutToeX, cutToeEL, CUT_SLOPE, st.groundProfile, st.groundEL);
+        lowerTopX = shoulder.x;
+        lowerTopEL = shoulder.el;
+        upperToeX = lowerTopX;
+        upperToeEL = lowerTopEL;
+        upperTopX = lowerTopX;
+        upperTopEL = lowerTopEL;
+        cutPoints = [
+          { x: cutToeX, el: cutToeEL, label: '切土起点(支持力工山側天端)' },
+          { x: lowerTopX, el: lowerTopEL, label: '最終法肩' }
+        ];
+      }
+
+      const benchBedFrontX = hasBench ? lowerTopX : (cutToeX + Math.max(0, st.benchBedEL - cutToeEL) * CUT_SLOPE);
+      const benchBedBackX = benchBedFrontX + (st.benchBedWidth || 1.15);
+      const benchBedFrontEL = st.benchBedEL;
+      const benchBedBackEL = parseFloat((st.benchBedEL + (st.benchBedWidth || 1.15) * ((st.benchBedSlopePct || 2.0) / 100)).toFixed(3));
+
+      // 9. 管理基準点からの各離れ・杭・トンボ計算
+      const nailX = st.refNailX;
+      const distBaseFrontFromNail = baseFrontX - nailX;
+      const distMatFrontFromNail = matFrontX - nailX;
+      const distWallFrontToeFromNail = wallFrontToeX - nailX;
+      const distWallFrontTopFromNail = wallFrontTopX - nailX;
+      const distStakeFromNail = st.stakeX - nailX;
+
+      const groundELAtStake = sampleGroundELAtX(st.groundProfile, st.stakeX);
+      let stakeBottomEL = Math.min(groundELAtStake, st.stakeTopEL - 0.35);
+      if (hasBench && st.stakeX >= lowerTopX - 0.10 && st.stakeX <= upperToeX + 0.10) {
+        stakeBottomEL = st.benchEL - 0.15;
+      } else if (st.stakeX >= cutToeX - 0.20) {
+        stakeBottomEL = Math.max(st.excavationEL - 0.20, Math.min(groundELAtStake - 0.20, st.stakeTopEL - 0.50));
+      } else {
+        stakeBottomEL = groundELAtStake - 0.25;
+      }
+
+      const isBenchBase = st.tomboBaseMode === 'bench';
+      const baseRefEL = isBenchBase ? st.benchEL : st.excavationEL;
+      const nukiThickM = Math.max(0.01, (st.nukiWidthMm || 90) / 1000);
+      const refEL = baseRefEL + st.tomboRiseFromToe;
+      const isTopRef = st.tomboRefEdge === 'top';
+      const tomboBotEL = isTopRef ? (refEL - nukiThickM) : refEL;
+      const tomboTopEL = isTopRef ? refEL : (refEL + nukiThickM);
+      const dhToRef = refEL - st.stakeTopEL;
+
+      const activeSlopeStartX = (isBenchBase && hasBench) ? upperToeX : cutToeX;
+      const activeSlopeStartEL = (isBenchBase && hasBench) ? upperToeEL : cutToeEL;
+      const slopeIntersectX = activeSlopeStartX + (refEL - activeSlopeStartEL) * CUT_SLOPE;
+      const distToSlopeIntersect = slopeIntersectX - st.stakeX;
+
+      const distStakeToBenchFront = lowerTopX - st.stakeX;
+      const distStakeToUpperToe = upperToeX - st.stakeX;
+      const distStakeToFinalShoulder = upperTopX - st.stakeX;
+      const distStakeToCutToe = cutToeX - st.stakeX;
+
+      const diagOffsetM = 0.12;
+      const diagIntersectX = activeSlopeStartX + (refEL - activeSlopeStartEL) * CUT_SLOPE + diagOffsetM;
+      const defaultFrontLen = Math.max(0.500, parseFloat((Math.abs(diagIntersectX - st.stakeX) + 0.250).toFixed(3)));
+      const defaultBackLen = 0.400;
+
+      const frontLen = (typeof st.tomboFrontLen === 'number' && !isNaN(st.tomboFrontLen)) ? st.tomboFrontLen : defaultFrontLen;
+      const backLen = (typeof st.tomboBackLen === 'number' && !isNaN(st.tomboBackLen)) ? st.tomboBackLen : defaultBackLen;
+
+      const tomboFrontEndX = st.stakeX + frontLen;
+      const tomboBackEndX = st.stakeX - backLen;
+
+      return {
+        CUT_SLOPE, wallSlopeVal, spec,
+        curbBackX, sidewalkWallX, sidewalkWallEL, sheetPileX,
+        matBotEL, matTopEL, matFrontX, matBackX,
+        baseFrontTopEL, baseBackTopEL: baseBackSlopeTopEL, baseFrontBotEL, baseBackBotEL,
+        baseConcPolygon, p2X, p2EL, baseFrontX, baseBackX,
+        wallFrontTopX, wallFrontToeX, wallFrontToeEL, wallHeight,
+        blockBackBot, concBackBot, stoneBackBot,
+        capTopEL, capBotEL, capFrontTopX, capBackTopX, capFrontBotX, capPolygon, perpFromFrontTopAtCapBot,
+        blockBackCapBot, concBackCapBot, stoneBackCapTop,
+        wsTopEL, wsBotEL, wsFrontBot, wsFrontTop, wsBackBot, wsBackTop, wsRise,
+        wsFrontX: wsFrontBot.x, wsBackX: wsBackBot.x,
+        wallBackTopX: capBackTopX, wallBackToeX: stoneBackBot.x, wallBackToeEL: stoneBackBot.el,
+        baseBedFrontX, baseBedBackX, baseBedEL,
+        benchBedFrontX, benchBedBackX, benchBedFrontEL, benchBedBackEL,
+        cutToeX, cutToeEL,
+        hasBench, lowerTopX, lowerTopEL, upperToeX, upperToeEL, upperTopX, upperTopEL,
+        cutPoints,
+        distBaseFrontFromNail, distMatFrontFromNail, distWallFrontToeFromNail, distWallFrontTopFromNail,
+        distStakeFromNail,
+        stakeBottomEL,
+        isBenchBase, baseRefEL, nukiThickM, refEL, isTopRef, tomboBotEL, tomboTopEL, dhToRef,
+        activeSlopeStartX, activeSlopeStartEL,
+        slopeIntersectX, distToSlopeIntersect,
+        distStakeToBenchFront, distStakeToUpperToe, distStakeToFinalShoulder, distStakeToCutToe,
+        diagOffsetM, frontLen, backLen, tomboFrontEndX, tomboBackEndX,
+        sidewalkIntersectEL
+      };
+    }
+
+    function buildSnapCandidates(st, g) {
+      const pts = [];
+      const addPt = (x, el, type, label) => {
+        if (isNaN(x) || isNaN(el)) return;
+        // 重複排除（1mm以内）
+        if (pts.some(p => Math.abs(p.x - x) < 0.001 && Math.abs(p.el - el) < 0.001 && p.type === type)) return;
+        pts.push({ x, el, type, label });
+      };
+
+      const addSeg = (x1, el1, x2, el2, name) => {
+        addPt(x1, el1, 'endpoint', `${name} 端点`);
+        addPt(x2, el2, 'endpoint', `${name} 端点`);
+        addPt((x1 + x2) / 2, (el1 + el2) / 2, 'midpoint', `${name} 中間点`);
+      };
+
+      // 基準点・歩道・境界ブロック
+      addPt(0.000, st.roadFH, 'endpoint', '歩車ブロック背中 (0.000)');
+      addPt(st.refNailX, st.refNailEL, 'endpoint', '管理基準点(釘)');
+      addSeg(0.000, st.roadFH, st.sidewalkWidthLineX, g.sidewalkIntersectEL, '計画歩道');
+      addPt(st.sidewalkWidthLineX, g.sidewalkIntersectEL, 'intersection', '歩道拡幅線交点');
+
+      // 支持力対策工・石積基礎床付
+      addSeg(g.matFrontX, g.matBotEL, g.matBackX, g.matBotEL, '支持力工下端');
+      addSeg(g.matFrontX, g.matTopEL, g.matBackX, g.matTopEL, '支持力工上端');
+      addSeg(g.baseBedFrontX, g.baseBedEL, g.baseBedBackX, g.baseBedEL, '石積基礎床付');
+
+      // 基礎コンクリート（傾斜基礎）
+      addSeg(g.baseFrontX, g.baseFrontTopEL, g.baseBackX, g.baseBackTopEL, '基礎コン傾斜上面');
+      addSeg(g.baseFrontX, g.baseFrontBotEL, g.baseFrontX, g.baseFrontTopEL, '基礎コン前趾');
+      addSeg(g.baseBackX, g.baseBackBotEL, g.baseBackX, g.baseBackTopEL, '基礎コン後趾');
+
+      // 石積み擁壁
+      addSeg(g.wallFrontToeX, g.baseFrontTopEL, g.wallFrontTopX, st.wallTopEL, '石積み前面');
+      addSeg(g.wallFrontTopX, st.wallTopEL, g.wallBackTopX, st.wallTopEL, '石積み天端');
+      addSeg(g.wallBackTopX, st.wallTopEL, g.wallBackToeX, g.wallBackToeEL, '石積み背面');
+      addPt(g.wallFrontToeX, g.baseFrontTopEL, 'intersection', '石積み前面法尻交点');
+
+      // 止水コン
+      addSeg(g.wsFrontX, g.wsTopEL, g.wsBackX, g.wsTopEL, '止水コン天端');
+      addSeg(g.wsBackX, g.wsTopEL, g.wsBackX, g.wsBotEL, '止水コン背面');
+
+      // 小段の床付
+      if (st.useBenchBed || g.hasBench) {
+        addSeg(g.benchBedFrontX, g.benchBedFrontEL, g.benchBedBackX, g.benchBedBackEL, '小段床付');
+      }
+
+      // 切土計画線（端点・中間点・法肩交点）
+      for (let i = 0; i < g.cutPoints.length - 1; i++) {
+        const c1 = g.cutPoints[i];
+        const c2 = g.cutPoints[i + 1];
+        addSeg(c1.x, c1.el, c2.x, c2.el, '切土計画線');
+        if (i === g.cutPoints.length - 2) {
+          addPt(c2.x, c2.el, 'intersection', '切土法面・地山交点');
+        }
+      }
+
+      // 丁張杭・トンボ・基準水平線交点
+      addSeg(st.stakeX, st.stakeTopEL, st.stakeX, g.stakeBottomEL, '丁張杭芯');
+      addSeg(g.tomboBackEndX, g.refEL, g.tomboFrontEndX, g.refEL, 'トンボ管理線');
+      addPt(st.stakeX, g.refEL, 'intersection', '杭芯・トンボ交点');
+      addPt(g.slopeIntersectX, g.refEL, 'intersection', 'トンボ管理高・切土法面交点');
+
+      // 現況地山ポリライン（端点・中間点）
+      if (st.groundProfile && st.groundProfile.length >= 2) {
+        for (let i = 0; i < st.groundProfile.length - 1; i++) {
+          const p1 = st.groundProfile[i];
+          const p2 = st.groundProfile[i + 1];
+          addSeg(p1.x, p1.el, p2.x, p2.el, '現況地山');
+        }
+      }
+
+      return pts;
+    }
+
+    // =========================================================================
+    // 4. 施工段階プリセット・文字サイズ・非表示モード・任意寸法線モード切替
+    // =========================================================================
+    const STAGE_PRESETS = {
+      upper_cut: { showGround: true, showCutSlope: true, showFoundation: false, showWall: false, showWaterstop: false, showSheetPile: false, showDims: true },
+      lower_cut: { showGround: true, showCutSlope: true, showFoundation: true, showWall: false, showWaterstop: false, showSheetPile: true, showDims: true },
+      foundation: { showGround: true, showCutSlope: false, showFoundation: true, showWall: false, showWaterstop: false, showSheetPile: true, showDims: true },
+      wall_masonry: { showGround: true, showCutSlope: false, showFoundation: true, showWall: true, showWaterstop: true, showSheetPile: true, showDims: true },
+      all: { showGround: true, showCutSlope: true, showFoundation: true, showWall: true, showWaterstop: true, showSheetPile: true, showDims: true }
+    };
+
+    function applyStagePreset(stageKey) {
+      const p = STAGE_PRESETS[stageKey];
+      if (!p) return;
+      document.getElementById('chk_showGround').checked = p.showGround;
+      document.getElementById('chk_showCutSlope').checked = p.showCutSlope;
+      document.getElementById('chk_showFoundation').checked = p.showFoundation;
+      document.getElementById('chk_showWall').checked = p.showWall;
+      document.getElementById('chk_showWaterstop').checked = p.showWaterstop;
+      document.getElementById('chk_showSheetPile').checked = p.showSheetPile;
+      document.getElementById('chk_showDims').checked = p.showDims;
+
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.className = 'stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+      });
+      const activeBtn = document.getElementById(`btnStage_${stageKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'stage-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-amber-500 text-slate-950 border-amber-600 shadow-xs';
+      }
+      renderSVG();
+    }
+
+    function updateLabelFontScale(pctVal) {
+      const pct = Math.max(60, Math.min(170, parseInt(pctVal, 10) || 100));
+      labelFontScale = pct / 100;
+      document.getElementById('lbl_labelFontScale').textContent = `${pct}%`;
+      saveToStorage();
+      renderSVG();
+    }
+
+    function toggleHideLabelMode() {
+      isHideLabelMode = !isHideLabelMode;
+      if (isHideLabelMode) {
+        if (isGroundEditMode) toggleGroundEditMode();
+        if (isCustomDimMode) toggleCustomDimMode();
+      }
+      const btn = document.getElementById('btnHideLabelMode');
+      const guide = document.getElementById('canvasGuideText');
+      if (isHideLabelMode) {
+        btn.textContent = '👁️‍🗨️ 文字非表示モード: ON (文字クリックで隠す)';
+        btn.className = 'px-2 py-0.5 rounded font-bold border transition bg-rose-600 text-white border-rose-800 shadow-xs';
+        guide.textContent = '👁️‍🗨️【文字非表示モード】隠したい文字枠をクリックすると非表示になります（「非表示解除」で復帰）';
+      } else {
+        btn.textContent = '👁️‍🗨️ 文字非表示モード: OFF';
+        btn.className = 'px-2 py-0.5 rounded font-bold border transition bg-white text-rose-800 border-rose-400 hover:bg-rose-50';
+        updateDefaultGuideText();
+      }
+      renderSVG();
+    }
+
+    function restoreHiddenLabels() {
+      const st = stations[currentIdx];
+      const prefix = `${st.id}_`;
+      Object.keys(hiddenLabels).forEach(k => {
+        if (k.startsWith(prefix)) delete hiddenLabels[k];
+      });
+      updateHiddenCountBadge();
+      saveToStorage();
+      renderSVG();
+    }
+
+    function updateHiddenCountBadge() {
+      const st = stations[currentIdx];
+      if (!st) return;
+      const prefix = `${st.id}_`;
+      const cnt = Object.keys(hiddenLabels).filter(k => k.startsWith(prefix) && hiddenLabels[k]).length;
+      const el = document.getElementById('hiddenLabelCount');
+      if (el) el.textContent = cnt;
+    }
+
+    function toggleCustomDimMode() {
+      isCustomDimMode = !isCustomDimMode;
+      customDimStep = 0;
+      customDimP1 = null;
+      activeSnapPoint = null;
+      if (isCustomDimMode) {
+        if (isGroundEditMode) toggleGroundEditMode();
+        if (isHideLabelMode) toggleHideLabelMode();
+      }
+      const btn = document.getElementById('btnCustomDimMode');
+      const guide = document.getElementById('canvasGuideText');
+      if (isCustomDimMode) {
+        btn.textContent = '📏 任意寸法線: ON (2点クリック)';
+        btn.className = 'px-2.5 py-1 rounded text-[11px] font-bold border transition bg-cyan-500 text-slate-950 border-cyan-700 shadow-xs';
+        guide.textContent = '📏【任意寸法線作図】スナップ点(□端点/△中間/×交点)に合わせて1点目→2点目をクリック（ESCでキャンセル）';
+      } else {
+        btn.textContent = '📏 任意寸法線: OFF';
+        btn.className = 'px-2.5 py-1 rounded text-[11px] font-bold border transition bg-white text-cyan-800 border-cyan-500 hover:bg-cyan-50';
+        updateDefaultGuideText();
+      }
+      renderSVG();
+    }
+
+    function clearCustomDims() {
+      const st = stations[currentIdx];
+      customDimsByStation[st.id] = [];
+      customDimStep = 0;
+      customDimP1 = null;
+      saveToStorage();
+      renderSVG();
+    }
+
+    function toggleGroundEditMode() {
+      isGroundEditMode = !isGroundEditMode;
+      if (isGroundEditMode) {
+        if (isCustomDimMode) toggleCustomDimMode();
+        if (isHideLabelMode) toggleHideLabelMode();
+      }
+      const btn = document.getElementById('btnGroundEditMode');
+      const guide = document.getElementById('canvasGuideText');
+      if (isGroundEditMode) {
+        btn.textContent = '⛰️ 地山編集: ON (編集中)';
+        btn.className = 'px-2.5 py-1 rounded text-[11px] font-bold border transition bg-lime-500 text-slate-950 border-lime-700 shadow-xs';
+        guide.textContent = '⛰️【地山編集中】緑丸をドラッグ:移動 ／ 緑線をクリック:点追加 ／ 緑丸を右クリック:点削除';
+      } else {
+        btn.textContent = '⛰️ 地山編集: OFF';
+        btn.className = 'px-2.5 py-1 rounded text-[11px] font-bold border transition bg-white text-lime-800 border-lime-500 hover:bg-lime-50';
+        updateDefaultGuideText();
+      }
+      renderSVG();
+    }
+
+    function updateDefaultGuideText() {
+      const guide = document.getElementById('canvasGuideText');
+      if (guide) {
+        guide.textContent = '🖱️ ホイール:拡大縮小 / ドラッグ:移動 / SHIFT+ドラッグ:文字移動 / 矢印先端ドラッグ:引き出し線先移動';
+      }
+    }
+
+    function resetGroundProfile() {
+      const st = stations[currentIdx];
+      st.groundProfile = buildDefaultGroundProfile(st.roadFH, st.sheetPileX, st.groundEL);
+      saveToStorage();
+      renderAll();
+    }
+
+    function placeStakeOnBench(ratio) {
+      const st = stations[currentIdx];
+      const g = calcStationGeometry(st);
+      if (!g.hasBench) return;
+      const targetX = g.lowerTopX + st.benchWidth * ratio;
+      st.stakeX = parseFloat(targetX.toFixed(3));
+      st.tomboBaseMode = 'bench';
+      if (st.stakeTopEL < st.benchEL + 0.2) {
+        st.stakeTopEL = parseFloat((st.benchEL + 0.500).toFixed(3));
+      }
+      st.tomboFrontLen = null;
+      st.tomboBackLen = null;
+      saveToStorage();
+      syncEditorInputs();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. 同期・イベント制御
+    // =========================================================================
+    function broadcastSync(type = 'sync') {
+      const payload = {
+        type, currentIdx, stations,
+        customLabelOffsets, customAnchorOffsets, hiddenLabels, customDimsByStation, labelFontScale,
+        ts: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+      localStorage.setItem(STATE_KEY, JSON.stringify({ currentIdx, ts: payload.ts }));
+      localStorage.setItem(UI_PREF_KEY, JSON.stringify({
+        customLabelOffsets, customAnchorOffsets, hiddenLabels, customDimsByStation, labelFontScale
+      }));
+      if (syncChannel) {
+        try { syncChannel.postMessage(payload); } catch (e) {}
+      }
+    }
+
+    function applyRemoteSync(data) {
+      if (!data) return;
+      if (Array.isArray(data.stations) && data.stations.length > 0) {
+        stations = data.stations.map(normalizeStation);
+      }
+      if (data.customLabelOffsets) customLabelOffsets = data.customLabelOffsets;
+      if (data.customAnchorOffsets) customAnchorOffsets = data.customAnchorOffsets;
+      if (data.hiddenLabels) hiddenLabels = data.hiddenLabels;
+      if (data.customDimsByStation) customDimsByStation = data.customDimsByStation;
+      if (typeof data.labelFontScale === 'number') {
+        labelFontScale = data.labelFontScale;
+        const rng = document.getElementById('inp_labelFontScale');
+        const lbl = document.getElementById('lbl_labelFontScale');
+        if (rng) rng.value = Math.round(labelFontScale * 100);
+        if (lbl) lbl.textContent = `${Math.round(labelFontScale * 100)}%`;
+      }
+      if (typeof data.currentIdx === 'number' && data.currentIdx >= 0 && data.currentIdx < stations.length) {
+        currentIdx = data.currentIdx;
+      }
+      const sel = document.getElementById('stationSelect');
+      if (sel) sel.value = currentIdx;
+      updateHiddenCountBadge();
+      syncEditorInputs();
+      renderAll();
+    }
+
+    if (syncChannel) syncChannel.onmessage = (ev) => applyRemoteSync(ev.data);
+
+    let cadPopoutWin = null;
+    let cadPopoutMonitor = null;
+
+    function setCadDetachedState(detached) {
+      if (popoutMode) return;
+      document.body.classList.toggle('cad-detached', detached);
+      const openBtn = document.getElementById('btnOpenCadPopout');
+      const restoreBtn = document.getElementById('btnRestoreCadInline');
+      if (openBtn) openBtn.classList.toggle('hidden', detached);
+      if (restoreBtn) restoreBtn.classList.toggle('hidden', !detached);
+    }
+
+    function openCadPopout() {
+      if (cadPopoutWin && !cadPopoutWin.closed) {
+        cadPopoutWin.focus();
+        setCadDetachedState(true);
+        return;
+      }
+      saveToStorage();
+      const url = new URL(window.location.href);
+      url.searchParams.set('popout', 'cad');
+      cadPopoutWin = window.open(url.toString(), 'chouhari_popout_cad', 'width=1200,height=780,resizable=yes,scrollbars=yes');
+      if (!cadPopoutWin) {
+        alert('ポップアップがブロックされました。ブラウザのアドレスバー右端などからポップアップを許可してください。');
+        return;
+      }
+      cadPopoutWin.focus();
+      setCadDetachedState(true);
+      clearInterval(cadPopoutMonitor);
+      cadPopoutMonitor = setInterval(() => {
+        if (!cadPopoutWin || cadPopoutWin.closed) {
+          clearInterval(cadPopoutMonitor);
+          cadPopoutWin = null;
+          setCadDetachedState(false);
+        }
+      }, 400);
+    }
+
+    function closeCadPopout() {
+      if (cadPopoutWin && !cadPopoutWin.closed) cadPopoutWin.close();
+      cadPopoutWin = null;
+      clearInterval(cadPopoutMonitor);
+      setCadDetachedState(false);
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (popoutMode === 'cad' && window.opener && !window.opener.closed) {
+        try { window.opener.setCadDetachedState(false); } catch (e) {}
+      }
+    });
+
+    function clientToSvgCoords(clientX, clientY, svgEl) {
+      const rect = svgEl.getBoundingClientRect();
+      const curW = 920 / cadZoom;
+      const curH = 480 / cadZoom;
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      return {
+        svgX: cadPanX + relX * curW,
+        svgY: cadPanY + relY * curH,
+        curW, curH, rect
+      };
+    }
+
+    function findNearestSnap(svgX, svgY) {
+      if (!lastSvgTransform || !lastSnapCandidates || lastSnapCandidates.length === 0) return null;
+      const thresholdPx = 16 / Math.pow(cadZoom, 0.35);
+      let best = null;
+      let bestDist = thresholdPx;
+      for (const cand of lastSnapCandidates) {
+        const px = lastSvgTransform.toPxX(cand.x);
+        const py = lastSvgTransform.toPxY(cand.el);
+        const d = Math.hypot(px - svgX, py - svgY);
+        if (d < bestDist) {
+          bestDist = d;
+          best = cand;
+        }
+      }
+      return best;
+    }
+
+    function setupCadInteraction() {
+      const container = document.getElementById('svgContainer');
+      if (!container) return;
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isCustomDimMode) {
+          if (customDimStep === 1) {
+            customDimStep = 0;
+            customDimP1 = null;
+            renderSVG();
+          } else {
+            toggleCustomDimMode();
+          }
+        }
+      });
+
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const svgEl = container.querySelector('svg');
+        if (!svgEl) return;
+        const { svgX, svgY, rect } = clientToSvgCoords(e.clientX, e.clientY, svgEl);
+        const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+        const zoomFactor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
+        const nextZoom = Math.max(0.6, Math.min(15.0, cadZoom * zoomFactor));
+        if (Math.abs(nextZoom - cadZoom) < 0.0001) return;
+
+        cadZoom = nextZoom;
+        cadPanX = svgX - relX * (920 / cadZoom);
+        cadPanY = svgY - relY * (480 / cadZoom);
+        applyCadViewBox();
+      }, { passive: false });
+
+      container.addEventListener('contextmenu', (e) => {
+        if (isGroundEditMode) {
+          const ptEl = e.target.closest('[data-ground-pt-idx]');
+          if (ptEl) {
+            e.preventDefault();
+            const ptIdx = parseInt(ptEl.getAttribute('data-ground-pt-idx'), 10);
+            const st = stations[currentIdx];
+            if (st.groundProfile.length > 2 && ptIdx >= 0 && ptIdx < st.groundProfile.length) {
+              st.groundProfile.splice(ptIdx, 1);
+              saveToStorage();
+              renderAll();
+            }
+          }
+          return;
+        }
+        // 任意寸法線の右クリック削除
+        const cdimEl = e.target.closest('[data-custom-dim-id]');
+        if (cdimEl) {
+          e.preventDefault();
+          const dimId = cdimEl.getAttribute('data-custom-dim-id');
+          const st = stations[currentIdx];
+          const arr = customDimsByStation[st.id] || [];
+          customDimsByStation[st.id] = arr.filter(d => d.id !== dimId);
+          saveToStorage();
+          renderSVG();
+        }
+      });
+
+      container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 && e.button !== 1) return;
+        const svgEl = container.querySelector('svg');
+        if (!svgEl) return;
+
+        // 0. 任意寸法線作図モード
+        if (isCustomDimMode && e.button === 0 && lastSvgTransform) {
+          e.preventDefault();
+          e.stopPropagation();
+          const { svgX, svgY } = clientToSvgCoords(e.clientX, e.clientY, svgEl);
+          const snap = findNearestSnap(svgX, svgY);
+          const chosenPt = snap
+            ? { x: snap.x, el: snap.el, type: snap.type, label: snap.label }
+            : {
+                x: parseFloat(lastSvgTransform.fromPxX(svgX).toFixed(3)),
+                el: parseFloat(lastSvgTransform.fromPxY(svgY).toFixed(3)),
+                type: 'free',
+                label: '任意点'
+              };
+
+          if (customDimStep === 0) {
+            customDimP1 = chosenPt;
+            customDimStep = 1;
+            renderSVG();
+          } else if (customDimStep === 1 && customDimP1) {
+            const st = stations[currentIdx];
+            if (!customDimsByStation[st.id]) customDimsByStation[st.id] = [];
+            customDimsByStation[st.id].push({
+              id: 'cdim_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              p1: customDimP1,
+              p2: chosenPt
+            });
+            customDimStep = 0;
+            customDimP1 = null;
+            saveToStorage();
+            renderSVG();
+          }
+          return;
+        }
+
+        // 1. 文字非表示モード時のクリック非表示
+        if (isHideLabelMode && e.button === 0) {
+          const labelGroup = e.target.closest('[data-label-key]');
+          if (labelGroup) {
+            e.preventDefault();
+            e.stopPropagation();
+            const key = labelGroup.getAttribute('data-label-key');
+            const st = stations[currentIdx];
+            hiddenLabels[`${st.id}_${key}`] = true;
+            updateHiddenCountBadge();
+            saveToStorage();
+            renderSVG();
+            return;
+          }
+        }
+
+        // 2. 引き出し線矢印先端（アンカーハンドル）ドラッグ
+        const anchorEl = e.target.closest('[data-anchor-key]');
+        if (anchorEl && e.button === 0 && lastSvgTransform) {
+          e.preventDefault();
+          e.stopPropagation();
+          const key = anchorEl.getAttribute('data-anchor-key');
+          const st = stations[currentIdx];
+          draggingAnchorKey = `${st.id}_${key}`;
+          container.classList.remove('cursor-grab');
+          container.classList.add('cursor-crosshair');
+          return;
+        }
+
+        // 3. 現況地山編集モード時の頂点ドラッグまたは線クリック点追加
+        if (isGroundEditMode && e.button === 0) {
+          const ptEl = e.target.closest('[data-ground-pt-idx]');
+          if (ptEl) {
+            e.preventDefault();
+            e.stopPropagation();
+            draggingGroundPtIdx = parseInt(ptEl.getAttribute('data-ground-pt-idx'), 10);
+            return;
+          }
+          const segEl = e.target.closest('[data-ground-seg-idx]');
+          if (segEl && lastSvgTransform) {
+            e.preventDefault();
+            e.stopPropagation();
+            const segIdx = parseInt(segEl.getAttribute('data-ground-seg-idx'), 10);
+            const { svgX, svgY } = clientToSvgCoords(e.clientX, e.clientY, svgEl);
+            const worldX = parseFloat(lastSvgTransform.fromPxX(svgX).toFixed(3));
+            const worldEL = parseFloat(lastSvgTransform.fromPxY(svgY).toFixed(3));
+            const st = stations[currentIdx];
+            st.groundProfile.splice(segIdx + 1, 0, { x: worldX, el: worldEL });
+            draggingGroundPtIdx = segIdx + 1;
+            saveToStorage();
+            renderAll();
+            return;
+          }
+        }
+
+        // 4. SHIFT + 文字要素ドラッグ
+        const labelGroup = e.target.closest('[data-label-key]');
+        if (e.shiftKey && labelGroup && e.button === 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          const key = labelGroup.getAttribute('data-label-key');
+          const st = stations[currentIdx];
+          const fullKey = `${st.id}_${key}`;
+          const curOffset = customLabelOffsets[fullKey] || { dx: 0, dy: 0 };
+
+          draggingLabelKey = fullKey;
+          labelDragStartClientX = e.clientX;
+          labelDragStartClientY = e.clientY;
+          labelDragStartDx = curOffset.dx;
+          labelDragStartDy = curOffset.dy;
+          container.classList.remove('cursor-grab');
+          container.classList.add('cursor-move');
+          return;
+        }
+
+        // 5. 画面パン移動
+        e.preventDefault();
+        isPanning = true;
+        panStartClientX = e.clientX;
+        panStartClientY = e.clientY;
+        panStartViewX = cadPanX;
+        panStartViewY = cadPanY;
+        container.classList.remove('cursor-grab');
+        container.classList.add('cursor-grabbing');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const svgEl = container.querySelector('svg');
+        if (!svgEl) return;
+
+        // 任意寸法線モード中のスナップ探索
+        if (isCustomDimMode && lastSvgTransform) {
+          const rect = svgEl.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            const { svgX, svgY } = clientToSvgCoords(e.clientX, e.clientY, svgEl);
+            const snap = findNearestSnap(svgX, svgY);
+            const prevKey = activeSnapPoint ? `${activeSnapPoint.x}_${activeSnapPoint.el}_${activeSnapPoint.type}` : '';
+            const nextKey = snap ? `${snap.x}_${snap.el}_${snap.type}` : '';
+            activeSnapPoint = snap;
+            if (prevKey !== nextKey || customDimStep === 1) {
+              renderSVG(svgX, svgY);
+            }
+          }
+        }
+
+        // 引き出し線矢印先端ドラッグ中（スナップ対応）
+        if (draggingAnchorKey && lastSvgTransform) {
+          const { svgX, svgY } = clientToSvgCoords(e.clientX, e.clientY, svgEl);
+          const snap = findNearestSnap(svgX, svgY);
+          const worldX = snap ? snap.x : parseFloat(lastSvgTransform.fromPxX(svgX).toFixed(3));
+          const worldEL = snap ? snap.el : parseFloat(lastSvgTransform.fromPxY(svgY).toFixed(3));
+          customAnchorOffsets[draggingAnchorKey] = { x: worldX, el: worldEL };
+          renderSVG();
+          return;
+        }
+
+        // 地山頂点ドラッグ中
+        if (draggingGroundPtIdx >= 0 && lastSvgTransform) {
+          const { svgX, svgY } = clientToSvgCoords(e.clientX, e.clientY, svgEl);
+          const st = stations[currentIdx];
+          const pt = st.groundProfile[draggingGroundPtIdx];
+          if (pt) {
+            pt.x = parseFloat(lastSvgTransform.fromPxX(svgX).toFixed(3));
+            pt.el = parseFloat(lastSvgTransform.fromPxY(svgY).toFixed(3));
+            st.groundProfile.sort((a, b) => a.x - b.x);
+            draggingGroundPtIdx = st.groundProfile.indexOf(pt);
+            renderAll();
+          }
+          return;
+        }
+
+        const rect = svgEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const curW = 920 / cadZoom;
+        const curH = 480 / cadZoom;
+
+        if (draggingLabelKey) {
+          const dx = ((e.clientX - labelDragStartClientX) / rect.width) * curW;
+          const dy = ((e.clientY - labelDragStartClientY) / rect.height) * curH;
+          customLabelOffsets[draggingLabelKey] = {
+            dx: labelDragStartDx + dx,
+            dy: labelDragStartDy + dy
+          };
+          renderSVG();
+          return;
+        }
+
+        if (!isPanning) return;
+        const dx = ((e.clientX - panStartClientX) / rect.width) * curW;
+        const dy = ((e.clientY - panStartClientY) / rect.height) * curH;
+        cadPanX = panStartViewX - dx;
+        cadPanY = panStartViewY - dy;
+        applyCadViewBox();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (draggingAnchorKey) {
+          draggingAnchorKey = null;
+          container.classList.remove('cursor-crosshair');
+          container.classList.add('cursor-grab');
+          saveToStorage();
+          return;
+        }
+        if (draggingGroundPtIdx >= 0) {
+          draggingGroundPtIdx = -1;
+          saveToStorage();
+          return;
+        }
+        if (draggingLabelKey) {
+          draggingLabelKey = null;
+          container.classList.remove('cursor-move');
+          container.classList.add('cursor-grab');
+          saveToStorage();
+          return;
+        }
+        if (isPanning) {
+          isPanning = false;
+          container.classList.remove('cursor-grabbing');
+          container.classList.add('cursor-grab');
+        }
+      });
+
+      container.addEventListener('dblclick', () => {
+        if (!isGroundEditMode && !isCustomDimMode && !isHideLabelMode) resetCadZoom();
+      });
+    }
+
+    function applyCadViewBox() {
+      const container = document.getElementById('svgContainer');
+      const svgEl = container ? container.querySelector('svg') : null;
+      if (svgEl) {
+        svgEl.setAttribute('viewBox', `${cadPanX.toFixed(2)} ${cadPanY.toFixed(2)} ${(920 / cadZoom).toFixed(2)} ${(480 / cadZoom).toFixed(2)}`);
+      }
+      const badge = document.getElementById('zoomBadge');
+      if (badge) badge.textContent = `${Math.round(cadZoom * 100)}%`;
+    }
+
+    function resetCadZoom() {
+      cadZoom = 1.0;
+      cadPanX = 0;
+      cadPanY = 0;
+      applyCadViewBox();
+    }
+
+    function resetLabelOffsets() {
+      const st = stations[currentIdx];
+      const prefix = `${st.id}_`;
+      Object.keys(customLabelOffsets).forEach(k => {
+        if (k.startsWith(prefix)) delete customLabelOffsets[k];
+      });
+      Object.keys(customAnchorOffsets).forEach(k => {
+        if (k.startsWith(prefix)) delete customAnchorOffsets[k];
+      });
+      saveToStorage();
+      renderSVG();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === STATE_KEY || e.key === UI_PREF_KEY) {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          const state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+          const pref = JSON.parse(localStorage.getItem(UI_PREF_KEY) || '{}');
+          if (saved) {
+            applyRemoteSync({
+              stations: JSON.parse(saved),
+              currentIdx: typeof state.currentIdx === 'number' ? state.currentIdx : currentIdx,
+              ...pref
+            });
+          }
+        } catch (err) {}
+      }
+    });
+
+    function init() {
+      const params = new URLSearchParams(window.location.search);
+      popoutMode = params.get('popout');
+      if (popoutMode) document.body.classList.add(`popout-${popoutMode}`);
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const arr = JSON.parse(saved);
+          stations = Array.isArray(arr) && arr.length > 0
+            ? arr.map(normalizeStation)
+            : JSON.parse(JSON.stringify(DEFAULT_STATIONS)).map(normalizeStation);
+        } catch (e) {
+          stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS)).map(normalizeStation);
+        }
+      } else {
+        stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS)).map(normalizeStation);
+      }
+
+      const savedPref = localStorage.getItem(UI_PREF_KEY);
+      if (savedPref) {
+        try {
+          const pref = JSON.parse(savedPref) || {};
+          customLabelOffsets = pref.customLabelOffsets || {};
+          customAnchorOffsets = pref.customAnchorOffsets || {};
+          hiddenLabels = pref.hiddenLabels || {};
+          customDimsByStation = pref.customDimsByStation || {};
+          if (typeof pref.labelFontScale === 'number') {
+            labelFontScale = pref.labelFontScale;
+            document.getElementById('inp_labelFontScale').value = Math.round(labelFontScale * 100);
+            document.getElementById('lbl_labelFontScale').textContent = `${Math.round(labelFontScale * 100)}%`;
+          }
+        } catch (e) {}
+      }
+
+      const now = new Date();
+      if (document.getElementById('printDate')) document.getElementById('printDate').textContent =
+        `出力日: ${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+
+
+      // 数値・テキスト入力欄で Enter キー押下時に確定（blur -> onchange 発火）
+      const editorPanel = document.getElementById('editorPanel');
+      if (editorPanel) {
+        editorPanel.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && (e.target.type === 'number' || e.target.type === 'text')) {
+            e.preventDefault();
+            e.target.blur();
+          }
+        });
+      }
+
+      setupCadInteraction();
+      populateStationSelect();
+      selectStation(currentIdx, false);
+    }
+
+    function saveToStorage() { broadcastSync('update'); }
+
+    function populateStationSelect() {
+      const sel = document.getElementById('stationSelect');
+      sel.innerHTML = '';
+      stations.forEach((st, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${st.name} (${st.dist.toFixed(3)}m)`;
+        sel.appendChild(opt);
+      });
+      sel.value = currentIdx;
+    }
+
+    function selectStation(idx, shouldBroadcast = true) {
+      currentIdx = parseInt(idx, 10);
+      document.getElementById('stationSelect').value = currentIdx;
+      customDimStep = 0;
+      customDimP1 = null;
+      updateHiddenCountBadge();
+      syncEditorInputs();
+      renderAll();
+      if (shouldBroadcast) broadcastSync('select');
+    }
+
+    function stepStation(delta) {
+      let next = currentIdx + delta;
+      if (next < 0) next = stations.length - 1;
+      if (next >= stations.length) next = 0;
+      selectStation(next, true);
+    }
+
+    function syncEditorInputs() {
+      const st = stations[currentIdx];
+      const g = calcStationGeometry(st);
+
+      document.getElementById('editorTitle').textContent = `${st.name}（追加距離 ${st.dist.toFixed(3)}m）実測・設計入力`;
+      document.getElementById('inp_refNailX').value = st.refNailX;
+      document.getElementById('inp_refNailEL').value = st.refNailEL;
+      document.getElementById('inp_sidewalkWidthLineX').value = st.sidewalkWidthLineX;
+
+      // 場所別床付
+      document.getElementById('inp_excavationEL').value = st.excavationEL;
+      document.getElementById('inp_baseBedFrontMargin').value = st.baseBedFrontMargin;
+      document.getElementById('inp_baseBedBackMargin').value = st.baseBedBackMargin;
+      document.getElementById('inp_useBenchBed').checked = Boolean(st.useBenchBed);
+      document.getElementById('inp_benchBedEL').value = st.benchBedEL;
+      document.getElementById('inp_benchBedWidth').value = st.benchBedWidth;
+      document.getElementById('inp_benchBedSlopePct').value = st.benchBedSlopePct;
+
+      document.getElementById('inp_tomboBaseMode').value = st.tomboBaseMode;
+      const isBench = (st.tomboBaseMode === 'bench');
+      document.getElementById('lbl_baseRefHint').textContent = isBench ? `小段▽${st.benchEL.toFixed(3)}基準` : `基礎床付▽${st.excavationEL.toFixed(3)}基準`;
+      document.getElementById('lbl_riseInput').textContent = isBench ? '小段からの上がり(m)' : '基礎床付からの上がり(m)';
+      document.getElementById('lbl_riseHint').textContent = isBench ? '小段EL + この値' : '基礎床付EL + この値';
+
+      document.getElementById('inp_stakeX').value = st.stakeX;
+      document.getElementById('lbl_stakeFromNail').textContent = `基準釘から ${fmtSigned(g.distStakeFromNail)}m`;
+      document.getElementById('inp_stakeTopEL').value = st.stakeTopEL;
+      document.getElementById('inp_tomboRiseFromToe').value = st.tomboRiseFromToe;
+      document.getElementById('inp_tomboRefEdge').value = st.tomboRefEdge;
+      document.getElementById('inp_nukiWidthMm').value = st.nukiWidthMm;
+      document.getElementById('inp_tomboFrontLen').value = g.frontLen.toFixed(3);
+      document.getElementById('inp_tomboBackLen').value = g.backLen.toFixed(3);
+
+      document.getElementById('inp_wallTopEL').value = st.wallTopEL;
+      document.getElementById('inp_wallTopSetback').value = st.wallTopSetback;
+      document.getElementById('inp_wallSlope').value = st.wallSlope;
+      document.getElementById('inp_matThickness').value = st.matThickness;
+      document.getElementById('inp_baseConcThickness').value = st.baseConcThickness;
+      document.getElementById('inp_matWidth').value = st.matWidth;
+      document.getElementById('inp_baseConcWidth').value = st.baseConcWidth;
+      document.getElementById('inp_waterstopHeight').value = st.waterstopHeight;
+      document.getElementById('inp_waterstopWidth').value = st.waterstopWidth;
+      document.getElementById('inp_benchEL').value = st.benchEL;
+      document.getElementById('inp_benchWidth').value = st.benchWidth;
+      document.getElementById('inp_benchMode').value = st.benchMode;
+      document.getElementById('inp_cutSlope').value = st.cutSlope;
+      document.getElementById('inp_roadFH').value = st.roadFH;
+      document.getElementById('inp_sheetPileX').value = st.sheetPileX;
+      document.getElementById('inp_note').value = st.note || '';
+    }
+
+    function updateCurrentStation(field, rawVal) {
+      const st = stations[currentIdx];
+      if (['benchMode', 'note', 'tomboRefEdge', 'tomboBaseMode'].includes(field)) {
+        st[field] = rawVal;
+      } else if (field === 'useBenchBed') {
+        st[field] = Boolean(rawVal);
+      } else {
+        const num = parseFloat(rawVal);
+        if (!isNaN(num)) st[field] = num;
+      }
+      saveToStorage();
+      syncEditorInputs();
+      renderAll();
+    }
+
+    function updateTomboLength(field, rawVal) {
+      const st = stations[currentIdx];
+      const num = parseFloat(rawVal);
+      if (!isNaN(num) && num >= 0) {
+        st[field] = num;
+        saveToStorage();
+        renderAll();
+      }
+    }
+
+    function resetTomboLengthsToAuto() {
+      const st = stations[currentIdx];
+      st.tomboFrontLen = null;
+      st.tomboBackLen = null;
+      saveToStorage();
+      syncEditorInputs();
+      renderAll();
+    }
+
+    function fmtNum(v, d = 3) { return v.toFixed(d); }
+    function fmtSigned(v, d = 3) { const s = v.toFixed(d); return v > 0 ? `+${s}` : s; }
+
+    function renderAll() {
+      if (!Array.isArray(stations) || stations.length === 0) {
+        stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS)).map(normalizeStation);
+      }
+      if (currentIdx < 0 || currentIdx >= stations.length) currentIdx = 0;
+      const st = stations[currentIdx];
+      const g = calcStationGeometry(st);
+
+      const badge = document.getElementById('stepBenchBadge');
+      if (g.hasBench) {
+        badge.textContent = `段掘り（小段 ▽${g.lowerTopEL.toFixed(3)} / 幅${st.benchWidth.toFixed(2)}m）`;
+        badge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300';
+      } else {
+        badge.textContent = `1段切土`;
+        badge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+      }
+
+      const benchPosEl = document.getElementById('benchStakePosInfo');
+      if (g.hasBench) {
+        benchPosEl.innerHTML = `小段(X=${g.lowerTopX.toFixed(3)}〜${g.upperToeX.toFixed(3)}m)：杭芯→小段前面 <strong class="text-sky-700">${fmtSigned(g.distStakeToBenchFront)}m</strong> ／ 法肩 <strong class="text-purple-700">${fmtSigned(g.distStakeToFinalShoulder)}m</strong>`;
+      } else {
+        benchPosEl.innerHTML = `1段切土：杭芯→切土起点 <strong class="text-sky-700">${fmtSigned(g.distStakeToCutToe)}m</strong> ／ 法肩 <strong class="text-purple-700">${fmtSigned(g.distStakeToFinalShoulder)}m</strong>`;
+      }
+
+      const refName = g.isTopRef ? 'トンボ上端' : 'トンボ下端';
+      if (document.getElementById('stationSummaryBar')) document.getElementById('stationSummaryBar').innerHTML = `
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-bold text-amber-400 text-sm">${st.name}</span>
+          <span>基準釘(X=${st.refNailX.toFixed(3)}m)→杭芯: <strong class="font-mono-num text-rose-300">${fmtSigned(g.distStakeFromNail)}m</strong></span>
+          <span>${refName}EL: <strong class="font-mono-num text-amber-300">▽${fmtNum(g.refEL)}</strong> (${g.isBenchBase ? '小段' : '基礎床付'}+${fmtNum(st.tomboRiseFromToe)}m)</span>
+        </div>
+        <div class="font-mono-num text-emerald-300 font-bold">
+          基礎コン前面(基準釘から): ${fmtSigned(g.distBaseFrontFromNail)}m
+        </div>
+      `;
+
+      if (document.getElementById('quickCalcCard')) document.getElementById('quickCalcCard').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-700 pb-1">
+          <span class="font-bold text-amber-400">📐 現場設置数値まとめ（${st.name}）</span>
+          <span class="text-[10px] text-slate-400">管理基準点：釘 X=${st.refNailX.toFixed(3)}m (ブロック背中0基準)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1 font-mono-num text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-slate-400">① 基準釘→丁張杭芯 離れ:</span>
+            <span class="font-bold text-rose-300">${fmtSigned(g.distStakeFromNail)} m</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">② 基準釘→基礎コン前面:</span>
+            <span class="font-bold text-sky-300">${fmtSigned(g.distBaseFrontFromNail)} m</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">③ 基礎床付 / 小段床付:</span>
+            <span class="font-bold text-purple-300">▽${fmtNum(st.excavationEL)} / ${st.useBenchBed ? '▽' + fmtNum(st.benchBedEL) : '-'}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">④ ${refName} EL / 下がり:</span>
+            <span class="font-bold text-amber-300">▽${fmtNum(g.refEL)} (${fmtSigned(g.dhToRef)}m)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">⑤ ${refName}高 法面交点離れ:</span>
+            <span class="font-bold text-emerald-300">${fmtSigned(g.distToSlopeIntersect)} m</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">⑥ 杭芯→最終法肩 離れ:</span>
+            <span class="font-bold text-white">${fmtSigned(g.distStakeToFinalShoulder)} m</span>
+          </div>
+        </div>
+      `;
+
+      renderTable();
+      renderSVG();
+    }
+
+    // =========================================================================
+    // 6. 早見表テーブル描画
+    // =========================================================================
+    function renderTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = '';
+      stations.forEach((st, idx) => {
+        const g = calcStationGeometry(st);
+        const isSelected = idx === currentIdx;
+        const tr = document.createElement('tr');
+        tr.className = isSelected ? 'bg-sky-100/90 font-semibold cursor-pointer' : 'hover:bg-slate-50 cursor-pointer';
+        tr.onclick = () => selectStation(idx, true);
+
+        tr.innerHTML = `
+          <td class="py-1.5 px-2 border-r border-slate-300 font-bold text-center sticky left-0 ${isSelected ? 'bg-sky-200 text-sky-950' : 'bg-white text-slate-800'}">${st.name}</td>
+          <td class="py-1.5 px-2 border-r border-slate-200 text-right text-slate-600">${fmtNum(st.dist)}</td>
+
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right">${fmtNum(st.excavationEL)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right text-purple-800">${st.useBenchBed ? fmtNum(st.benchBedEL) : '-'}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-sky-800 bg-sky-50/40">${fmtSigned(g.distBaseFrontFromNail)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-300 text-right">${fmtNum(st.wallTopEL)}</td>
+
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-rose-800 bg-rose-50/30">${fmtSigned(g.distStakeFromNail)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right">${fmtNum(st.stakeTopEL)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-amber-800">${fmtNum(g.refEL)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-300 text-right text-rose-700">${fmtSigned(g.dhToRef)}</td>
+
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-emerald-800">${g.hasBench ? fmtSigned(g.distStakeToBenchFront) : '-'}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-emerald-900">${g.hasBench ? fmtSigned(g.distStakeToUpperToe) : fmtSigned(g.distStakeToCutToe)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-300 text-right font-bold text-purple-900 bg-purple-50/40">${fmtSigned(g.distStakeToFinalShoulder)}</td>
+
+          <td class="py-1.5 px-2 text-left font-sans text-[11px] text-slate-600 whitespace-nowrap">${st.note || ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 7. CAD風 SVG横断図ジェネレータ
+    //    ・全角幅ゆとり係数(1.18em)＋実描画幅保護により文字枠はみ出し完全防止
+    //    ・文字サイズスライダー(labelFontScale)の即時反映
+    //    ・引き出し線（矢印付き）のON/OFF＆矢印先端アンカーのドラッグ移動対応
+    //    ・図面8/22準拠の転び底付き傾斜基礎コンクリート断面＆場所別床付ライン描画
+    //    ・任意寸法線（端点□・中間点△・交点×スナップ表示）の描画
+    //    ・不要文字のクリック非表示対応
+    // =========================================================================
+    function getContrastTextColor(hexOrRgb, isDarkTheme) {
+      if (!hexOrRgb) return isDarkTheme ? '#f8fafc' : '#0f172a';
+      let r = 255, g = 255, b = 255;
+      if (hexOrRgb.startsWith('#')) {
+        const clean = hexOrRgb.replace('#', '');
+        if (clean.length === 6) {
+          r = parseInt(clean.slice(0, 2), 16);
+          g = parseInt(clean.slice(2, 4), 16);
+          b = parseInt(clean.slice(4, 6), 16);
+        }
+      } else {
+        const m = hexOrRgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+        if (m) { r = parseInt(m[1], 10); g = parseInt(m[2], 10); b = parseInt(m[3], 10); }
+      }
+      const lum = 0.2126 * (r / 255) + 0.7152 * (g / 255) + 0.0722 * (b / 255);
+      return lum > 0.45 ? '#0f172a' : '#f8fafc';
+    }
+
+    // 全角文字のフォント実測幅を超過しないようゆとり係数(1.18em)で確実に枠幅を確保
+    function measureMultilineText(lines, fontSize) {
+      let maxUnits = 0;
+      for (const line of lines) {
+        let u = 0;
+        for (let i = 0; i < line.length; i++) {
+          const code = line.charCodeAt(i);
+          u += (code > 0x255) ? 1.18 : 0.68;
+        }
+        if (u > maxUnits) maxUnits = u;
+      }
+      return maxUnits * fontSize;
+    }
+
+    function escapeXml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderSVG(cursorSvgX = null, cursorSvgY = null) {
+      const container = document.getElementById('svgContainer');
+      if (!container) return;
+      try {
+        const st = stations[currentIdx];
+        const g = calcStationGeometry(st);
+      lastSnapCandidates = buildSnapCandidates(st, g);
+
+      const isDark = document.getElementById('toggleCadTheme').checked;
+      const showGround = document.getElementById('chk_showGround').checked;
+      const showCutSlope = document.getElementById('chk_showCutSlope').checked;
+      const showFoundation = document.getElementById('chk_showFoundation').checked;
+      const showWall = document.getElementById('chk_showWall').checked;
+      const showWaterstop = document.getElementById('chk_showWaterstop').checked;
+      const showSheetPile = document.getElementById('chk_showSheetPile').checked;
+      const showDims = document.getElementById('chk_showDims').checked;
+      const showLeaders = document.getElementById('chk_showLeaders').checked;
+
+        container.style.backgroundColor = isDark ? '#0b1120' : '#ffffff';
+
+      const C = isDark ? {
+        grid: '#1e293b', axis: '#475569', subText: '#94a3b8',
+        ground: '#a3e635', cutLine: '#fb7185',
+        wallStroke: '#38bdf8', wallFill: 'rgba(56, 189, 248, 0.16)',
+        matFill: 'rgba(168, 85, 247, 0.24)', baseFill: 'rgba(14, 165, 233, 0.24)',
+        wsFill: 'rgba(20, 184, 166, 0.30)', wsStroke: '#2dd4bf',
+        roadFill: '#334155', sidewalkFill: '#475569',
+        dimLine: '#fbbf24', dimText: '#fde047',
+        expLine: '#22d3ee', sheetPile: '#c084fc',
+        tagBg: 'rgba(15, 23, 42, 0.94)', tagBorder: '#64748b'
+      } : {
+        grid: '#e2e8f0', axis: '#64748b', subText: '#475569',
+        ground: '#3f6212', cutLine: '#be123c',
+        wallStroke: '#0369a1', wallFill: 'rgba(2, 132, 199, 0.12)',
+        matFill: 'rgba(147, 51, 234, 0.16)', baseFill: 'rgba(2, 132, 199, 0.18)',
+        wsFill: 'rgba(13, 148, 136, 0.22)', wsStroke: '#0f766e',
+        roadFill: '#cbd5e1', sidewalkFill: '#e2e8f0',
+        dimLine: '#b45309', dimText: '#78350f',
+        expLine: '#0e7490', sheetPile: '#6b21a8',
+        tagBg: 'rgba(255, 255, 255, 0.96)', tagBorder: '#94a3b8'
+      };
+
+      const gpMaxX = st.groundProfile.length > 0 ? st.groundProfile[st.groundProfile.length - 1].x : 11.0;
+      const minX = Math.min(-1.2, g.tomboBackEndX - 0.5, st.stakeX - 0.8);
+      const maxX = Math.max(g.upperTopX + 1.5, gpMaxX + 0.8, g.tomboFrontEndX + 0.6, 5.5);
+      const minEL = Math.min(st.excavationEL - 1.2, 40.0);
+      const maxEL = Math.max(st.groundEL + 1.5, st.wallTopEL + 1.3, st.stakeTopEL + 1.3);
+
+      const svgW = 920;
+      const svgH = 480;
+      const padL = 52, padR = 32, padT = 38, padB = 58;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+
+      const scale = Math.min(plotW / (maxX - minX), plotH / (maxEL - minEL));
+      const offsetX = padL + (plotW - (maxX - minX) * scale) / 2;
+      const offsetY = padT + (plotH - (maxEL - minEL) * scale) / 2;
+
+      const toPxX = (x) => offsetX + ((typeof x === 'number' && isFinite(x) ? x : 0) - minX) * scale;
+      const toPxY = (el) => offsetY + (maxEL - (typeof el === 'number' && isFinite(el) ? el : 0)) * scale;
+      const fromPxX = (px) => minX + (px - offsetX) / scale;
+      const fromPxY = (py) => maxEL - (py - offsetY) / scale;
+
+      lastSvgTransform = { toPxX, toPxY, fromPxX, fromPxY, scale };
+
+      const vbW = svgW / cadZoom;
+      const vbH = svgH / cadZoom;
+      const uiScale = 1 / Math.pow(cadZoom, 0.55);
+      const fontSizeBase = Math.max(5.5, Math.min(18.0, 9.8 * uiScale * labelFontScale));
+      const strokeW = Math.max(0.6, uiScale);
+
+      let svg = `<svg viewBox="${cadPanX.toFixed(2)} ${cadPanY.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}" class="w-full h-auto max-h-[520px] select-none" xmlns="http://www.w3.org/2000/svg">`;
+
+      const placedBoxes = [];
+      function rectsOverlap(a, b, pad = 3 * uiScale) {
+        return !(a.x + a.w + pad < b.x || b.x + b.w + pad < a.x || a.y + a.h + pad < b.y || b.y + b.h + pad < a.y);
+      }
+
+      // 引き出し線矢印描画ヘルパー
+      function renderLeaderArrow(fromX, fromY, toX, toY, color, anchorKey) {
+        const dist = Math.hypot(toX - fromX, toY - fromY);
+        if (dist <= 3 * uiScale) return '';
+        const ang = Math.atan2(toY - fromY, toX - fromX);
+        const aLen = 6.5 * uiScale;
+        const aWid = 3.0 * uiScale;
+        const p1x = toX - aLen * Math.cos(ang) + aWid * Math.sin(ang);
+        const p1y = toY - aLen * Math.sin(ang) - aWid * Math.cos(ang);
+        const p2x = toX - aLen * Math.cos(ang) - aWid * Math.sin(ang);
+        const p2y = toY - aLen * Math.sin(ang) + aWid * Math.cos(ang);
+
+        return `
+          <g>
+            <line x1="${fromX.toFixed(1)}" y1="${fromY.toFixed(1)}" x2="${toX.toFixed(1)}" y2="${toY.toFixed(1)}"
+                  stroke="${color}" stroke-width="${1.05 * strokeW}" opacity="0.9"/>
+            <polygon points="${toX.toFixed(1)},${toY.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}"
+                     fill="${color}"/>
+            <circle data-anchor-key="${escapeXml(anchorKey)}" cx="${toX.toFixed(1)}" cy="${toY.toFixed(1)}" r="${5.2 * uiScale}"
+                    fill="transparent" stroke="${color}" stroke-width="${0.7 * strokeW}" stroke-dasharray="2,2" opacity="0.65"
+                    style="cursor: crosshair;" title="ドラッグで矢印先端（引き出し位置）を移動"/>
+          </g>
+        `;
+      }
+
+      // 複数行改行・文字幅自動フィット・非表示対応・引き出し線矢印移動対応ラベル
+      function renderSmartLabel(key, defaultAnchorX, defaultAnchorY, rawText, opts = {}) {
+        const fullKey = `${st.id}_${key}`;
+        if (hiddenLabels[fullKey]) return '';
+
+        // カスタムアンカー（矢印先端位置）がある場合はそちらを使用
+        const customAnc = customAnchorOffsets && customAnchorOffsets[fullKey];
+        const hasValidAnc = customAnc && typeof customAnc.x === 'number' && typeof customAnc.el === 'number';
+        const anchorX = hasValidAnc ? toPxX(customAnc.x) : defaultAnchorX;
+        const anchorY = hasValidAnc ? toPxY(customAnc.el) : defaultAnchorY;
+
+        const fs = (opts.fontSizeScale || 1.0) * fontSizeBase;
+        const lines = String(rawText).split('\n');
+        const lineHeight = fs * 1.34;
+        const padX = 8 * uiScale;
+        const padY = 4.5 * uiScale;
+        const textW = measureMultilineText(lines, fs);
+        const estW = Math.max(30 * uiScale, textW + padX * 2);
+        const estH = lines.length * lineHeight + padY * 2;
+
+        const userOff = customLabelOffsets[fullKey] || { dx: 0, dy: 0 };
+        const hasManualOffset = Math.abs(userOff.dx) > 0.01 || Math.abs(userOff.dy) > 0.01;
+
+        let bx = anchorX - estW / 2 + userOff.dx;
+        let by = anchorY - estH / 2 + userOff.dy;
+
+        if (!hasManualOffset) {
+          const candidates = [
+            { dx: 0, dy: 0 },
+            { dx: 0, dy: -estH - 5 * uiScale },
+            { dx: 0, dy: estH + 5 * uiScale },
+            { dx: -estW * 0.62, dy: -estH * 0.85 },
+            { dx: estW * 0.62, dy: -estH * 0.85 },
+            { dx: -estW * 0.72, dy: estH * 0.85 },
+            { dx: estW * 0.72, dy: estH * 0.85 },
+            { dx: 0, dy: -estH * 2.1 },
+            { dx: 0, dy: estH * 2.1 }
+          ];
+          for (const cand of candidates) {
+            const trial = { x: anchorX - estW / 2 + cand.dx, y: anchorY - estH / 2 + cand.dy, w: estW, h: estH };
+            if (!placedBoxes.some(p => rectsOverlap(trial, p))) {
+              bx = trial.x;
+              by = trial.y;
+              break;
+            }
+          }
+        }
+
+        placedBoxes.push({ x: bx, y: by, w: estW, h: estH });
+
+        const bgFill = opts.bgColor || C.tagBg;
+        const autoColor = opts.textColor || getContrastTextColor(bgFill, isDark);
+        const borderCol = opts.borderColor || C.tagBorder;
+        const cx = bx + estW / 2;
+
+        let leader = '';
+        if (showLeaders && opts.noLeader !== true) {
+          const clampedX = Math.max(bx, Math.min(bx + estW, anchorX));
+          const clampedY = Math.max(by, Math.min(by + estH, anchorY));
+          leader = renderLeaderArrow(clampedX, clampedY, anchorX, anchorY, borderCol, key);
+        }
+
+        const tspans = lines.map((ln, idx) => {
+          const ly = by + padY + fs * 0.94 + idx * lineHeight;
+          return `<tspan x="${cx.toFixed(1)}" y="${ly.toFixed(1)}">${escapeXml(ln)}</tspan>`;
+        }).join('');
+
+        const hideHighlight = isHideLabelMode ? `stroke="#f43f5e" stroke-dasharray="3,2" stroke-width="${1.5 * strokeW}"` : `stroke="${borderCol}" stroke-width="${0.95 * strokeW}"`;
+        const cursorStyle = isHideLabelMode ? 'pointer' : 'grab';
+
+        return `
+          <g>
+            ${leader}
+            <g data-label-key="${escapeXml(key)}" style="cursor: ${cursorStyle};">
+              <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${estW.toFixed(1)}" height="${estH.toFixed(1)}" rx="${3.5 * uiScale}"
+                    fill="${bgFill}" ${hideHighlight}/>
+              <text fill="${autoColor}" font-size="${fs.toFixed(2)}" font-weight="bold"
+                    text-anchor="middle" font-family="JetBrains Mono, Noto Sans JP, sans-serif">${tspans}</text>
+            </g>
+          </g>
+        `;
+      }
+
+      // 1. グリッド線
+      svg += `<g stroke="${C.grid}" stroke-width="${strokeW}">`;
+      for (let gx = Math.ceil(minX); gx <= Math.floor(maxX); gx += 1) {
+        const px = toPxX(gx);
+        svg += `<line x1="${px}" y1="${padT - 10}" x2="${px}" y2="${svgH - padB + 10}" />`;
+        svg += `<text x="${px}" y="${svgH - padB + 22}" fill="${C.subText}" font-size="${Math.min(11, fontSizeBase)}" text-anchor="middle" font-family="JetBrains Mono">${gx.toFixed(1)}m</text>`;
+      }
+      for (let gy = Math.ceil(minEL); gy <= Math.floor(maxEL); gy += 1) {
+        const py = toPxY(gy);
+        svg += `<line x1="${padL - 10}" y1="${py}" x2="${svgW - padR + 10}" y2="${py}" />`;
+        svg += `<text x="${padL - 12}" y="${py + 3}" fill="${C.subText}" font-size="${Math.min(11, fontSizeBase)}" text-anchor="end" font-family="JetBrains Mono">${gy.toFixed(1)}</text>`;
+      }
+      svg += `</g>`;
+
+      // 2. 基準線
+      const x0Px = toPxX(0.000);
+      const nailPxX = toPxX(st.refNailX);
+      const nailPxY = toPxY(st.refNailEL);
+      const swLinePxX = toPxX(st.sidewalkWidthLineX);
+
+      svg += `
+        <line x1="${x0Px}" y1="${padT - 12}" x2="${x0Px}" y2="${svgH - padB + 8}" stroke="${C.axis}" stroke-width="${strokeW}" stroke-dasharray="4,3"/>
+        <line x1="${nailPxX}" y1="${padT - 12}" x2="${nailPxX}" y2="${svgH - padB + 8}" stroke="#f43f5e" stroke-width="${1.2 * strokeW}" stroke-dasharray="3,2"/>
+        <line x1="${swLinePxX}" y1="${padT - 12}" x2="${swLinePxX}" y2="${svgH - padB + 8}" stroke="${C.expLine}" stroke-width="${1.3 * strokeW}" stroke-dasharray="8,3,2,3"/>
+      `;
+      svg += renderSmartLabel('ref_x0', x0Px, padT - 18, 'ブロック背中\n(0.000m)', { borderColor: C.axis, fontSizeScale: 0.9 });
+      svg += renderSmartLabel('ref_nail', nailPxX, nailPxY - 22 * uiScale, `管理基準点(釘)\nX=${st.refNailX.toFixed(3)}m`, { bgColor: '#881337', textColor: '#ffe4e6', borderColor: '#fb7185', fontSizeScale: 0.9 });
+      svg += renderSmartLabel('ref_sw', swLinePxX, padT - 18, `歩道拡幅線\nX=${st.sidewalkWidthLineX.toFixed(3)}m`, { borderColor: C.expLine, fontSizeScale: 0.9 });
+
+      // 3. 車道・歩車道境界ブロック・計画歩道
+      const roadY = toPxY(st.roadFH);
+      const blockW = 0.200 * scale;
+      const blockH = 0.250 * scale;
+      const swIntPxY = toPxY(g.sidewalkIntersectEL);
+
+      svg += `<rect x="${toPxX(minX)}" y="${roadY}" width="${Math.max(0, (x0Px - blockW) - toPxX(minX))}" height="${0.14 * scale}" fill="${C.roadFill}" stroke="${C.axis}" stroke-width="${strokeW}"/>`;
+      svg += `<rect x="${x0Px - blockW}" y="${roadY - 0.05 * scale}" width="${blockW}" height="${blockH}" fill="#94a3b8" stroke="#475569" stroke-width="${1.2 * strokeW}"/>`;
+      svg += `<polygon points="${x0Px},${roadY} ${swLinePxX},${swIntPxY} ${swLinePxX},${swIntPxY + 0.14 * scale} ${x0Px},${roadY + 0.14 * scale}" fill="${C.sidewalkFill}" stroke="${C.expLine}" stroke-width="${1.1 * strokeW}"/>`;
+      svg += `<circle cx="${nailPxX}" cy="${nailPxY}" r="${4.2 * uiScale}" fill="#f43f5e" stroke="#ffffff" stroke-width="${1.2 * strokeW}"/>`;
+
+      // 4. 既設軽量鋼矢板
+      if (showSheetPile && st.sheetPileX > 0) {
+        const spX = toPxX(st.sheetPileX);
+        const spTopY = toPxY(st.roadFH + 1.50);
+        const spCutY = toPxY(st.excavationEL);
+        const spBotY = toPxY(st.excavationEL - 1.00);
+        svg += `<line x1="${spX}" y1="${spTopY}" x2="${spX}" y2="${spCutY}" stroke="${C.sheetPile}" stroke-width="${3 * strokeW}" stroke-dasharray="4,3"/>`;
+        svg += `<line x1="${spX}" y1="${spCutY}" x2="${spX}" y2="${spBotY}" stroke="${C.sheetPile}" stroke-width="${3 * strokeW}"/>`;
+        svg += renderSmartLabel('sheet_pile_lbl', spX, (spTopY + spCutY) / 2, `既設矢板\n(X=${st.sheetPileX.toFixed(2)}m)撤去`, { borderColor: C.sheetPile });
+      }
+
+      // 5. 支持力対策工 ＋ 基礎コンクリート（図面8/22準拠） ＋ 石積基礎床付ライン
+      if (showFoundation) {
+        // 石積基礎床付ライン（余掘り幅込み）
+        const bedX1 = toPxX(g.baseBedFrontX);
+        const bedX2 = toPxX(g.baseBedBackX);
+        const bedY = toPxY(g.baseBedEL);
+        svg += `<line x1="${bedX1}" y1="${bedY}" x2="${bedX2}" y2="${bedY}" stroke="#a855f7" stroke-width="${2.2 * strokeW}" stroke-dasharray="6,2"/>`;
+
+        // 支持力対策工（マット系：960mm or 1280mm × 300mm）
+        const mX1 = toPxX(g.matFrontX);
+        const mX2 = toPxX(g.matBackX);
+        const mY1 = toPxY(g.matTopEL);
+        const mY2 = toPxY(g.matBotEL);
+        svg += `<rect x="${mX1}" y="${mY1}" width="${mX2 - mX1}" height="${mY2 - mY1}" fill="${C.matFill}" stroke="${C.sheetPile}" stroke-width="${1.2 * strokeW}" stroke-dasharray="3,2"/>`;
+
+        // 基礎コンクリート（前面高さ・水平100mm・直角右上傾斜・背面高さ・底面幅）
+        const polyStr = g.baseConcPolygon.map(pt => `${toPxX(pt.x).toFixed(1)},${toPxY(pt.el).toFixed(1)}`).join(' ');
+        svg += `<polygon points="${polyStr}" fill="${C.baseFill}" stroke="${C.wallStroke}" stroke-width="${1.6 * strokeW}"/>`;
+
+        svg += renderSmartLabel(
+          'excavation_lbl',
+          toPxX((g.matFrontX + g.matBackX) / 2),
+          mY2 + 18 * uiScale,
+          `支持力工(W=${(g.spec.matWidth*1000).toFixed(0)}×300) / 基礎床付▽${st.excavationEL.toFixed(3)}
+[${g.spec.code}] 基礎前(高)${(g.spec.baseHFront*1000).toFixed(0)}/背(低)${(g.spec.baseHBack*1000).toFixed(0)}/底${(g.spec.baseWidth*1000).toFixed(0)}mm`,
+          { borderColor: C.sheetPile }
+        );
+      }
+
+      // 小段の床付ライン
+      if (st.useBenchBed) {
+        const bbX1 = toPxX(g.benchBedFrontX);
+        const bbX2 = toPxX(g.benchBedBackX);
+        const bbY1 = toPxY(g.benchBedFrontEL);
+        const bbY2 = toPxY(g.benchBedBackEL);
+        svg += `<line x1="${bbX1}" y1="${bbY1}" x2="${bbX2}" y2="${bbY2}" stroke="#c084fc" stroke-width="${2.4 * strokeW}" stroke-dasharray="5,2"/>`;
+        svg += renderSmartLabel('bench_bed_lbl', (bbX1 + bbX2) / 2, bbY1 + 16 * uiScale, `小段床付 ▽${st.benchBedEL.toFixed(3)}
+(幅${st.benchBedWidth.toFixed(2)}m / ${st.benchBedSlopePct}%)`, { borderColor: '#c084fc', fontSizeScale: 0.92 });
+      }
+
+      // 6. ブロック積（控え350）・裏込コン・裏込砕石・天端コン（100mm下水平線＆直角・350/裏込/砕石線）
+      if (showWall) {
+        // ① 裏込砕石（RC-40：厚さ300mm、天端コン 100mm下水平線から下へ）
+        const stonePts = [
+          `${toPxX(g.concBackBot.x).toFixed(1)},${toPxY(g.concBackBot.el).toFixed(1)}`,
+          `${toPxX(g.concBackCapBot.x).toFixed(1)},${toPxY(g.capBotEL).toFixed(1)}`,
+          `${toPxX(g.stoneBackCapBot.x).toFixed(1)},${toPxY(g.capBotEL).toFixed(1)}`,
+          `${toPxX(g.stoneBackBot.x).toFixed(1)},${toPxY(g.stoneBackBot.el).toFixed(1)}`,
+          `${toPxX(g.baseBackX).toFixed(1)},${toPxY(g.baseBackTopEL).toFixed(1)}`
+        ].join(' ');
+        svg += `<polygon points="${stonePts}" fill="rgba(148, 163, 184, 0.22)" stroke="#94a3b8" stroke-width="${1.1 * strokeW}" stroke-dasharray="3,2"/>`;
+
+        // ② 裏込コンクリート（18N-8BB：天端コン 100mm下水平線から下へ）
+        const backConcPts = [
+          `${toPxX(g.blockBackBot.x).toFixed(1)},${toPxY(g.blockBackBot.el).toFixed(1)}`,
+          `${toPxX(g.blockBackCapBot.x).toFixed(1)},${toPxY(g.capBotEL).toFixed(1)}`,
+          `${toPxX(g.concBackCapBot.x).toFixed(1)},${toPxY(g.capBotEL).toFixed(1)}`,
+          `${toPxX(g.concBackBot.x).toFixed(1)},${toPxY(g.concBackBot.el).toFixed(1)}`
+        ].join(' ');
+        svg += `<polygon points="${backConcPts}" fill="rgba(56, 189, 248, 0.28)" stroke="#0284c7" stroke-width="${1.2 * strokeW}"/>`;
+
+        // ③ コンクリートブロック積本体（控え長 350mm）
+        const blockPts = [
+          `${toPxX(g.p2X).toFixed(1)},${toPxY(g.p2EL).toFixed(1)}`,
+          `${toPxX(g.capFrontTopX).toFixed(1)},${toPxY(g.capTopEL).toFixed(1)}`,
+          `${toPxX(g.perpFromFrontTopAtCapBot.x).toFixed(1)},${toPxY(g.capBotEL).toFixed(1)}`,
+          `${toPxX(g.blockBackCapBot.x).toFixed(1)},${toPxY(g.capBotEL).toFixed(1)}`,
+          `${toPxX(g.blockBackBot.x).toFixed(1)},${toPxY(g.blockBackBot.el).toFixed(1)}`
+        ].join(' ');
+        svg += `<polygon points="${blockPts}" fill="${C.wallFill}" stroke="${C.wallStroke}" stroke-width="${1.6 * strokeW}"/>`;
+
+        // ④ 天端コンクリート（18-8BB：天端前面水平線・100mm下水平線・直角線・350/裏込/砕石オフセット線で閉合）
+        const capPts = g.capPolygon.map(pt => `${toPxX(pt.x).toFixed(1)},${toPxY(pt.el).toFixed(1)}`).join(' ');
+        svg += `<polygon points="${capPts}" fill="rgba(14, 165, 233, 0.42)" stroke="${C.wallStroke}" stroke-width="${1.6 * strokeW}"/>`;
+
+        // 作図補助の直角ライン（石積天端前面から直角方向へ 100mm下水平線まで）を破線で表示
+        svg += `<line x1="${toPxX(g.capFrontTopX).toFixed(1)}" y1="${toPxY(g.capTopEL).toFixed(1)}" x2="${toPxX(g.perpFromFrontTopAtCapBot.x).toFixed(1)}" y2="${toPxY(g.capBotEL).toFixed(1)}" stroke="#f59e0b" stroke-width="${1.0 * strokeW}" stroke-dasharray="2,2"/>`;
+
+        // 石積み前面勾配を示す斜め抜き板
+        const wDiagOff = -0.08;
+        const wDiagBotX = g.wallFrontToeX + wDiagOff;
+        const wDiagTopX = g.wallFrontTopX + wDiagOff;
+        const wDiagStroke = Math.max(2.2, g.nukiThickM * scale * 0.75);
+        svg += `
+          <line x1="${toPxX(wDiagBotX)}" y1="${toPxY(g.wallFrontToeEL)}" x2="${toPxX(wDiagTopX)}" y2="${toPxY(st.wallTopEL)}"
+                stroke="#0284c7" stroke-width="${wDiagStroke}" opacity="0.75"/>
+          <line x1="${toPxX(wDiagBotX)}" y1="${toPxY(g.wallFrontToeEL)}" x2="${toPxX(wDiagTopX)}" y2="${toPxY(st.wallTopEL)}"
+                stroke="#bae6fd" stroke-width="${0.9 * strokeW}" stroke-dasharray="4,2"/>
+        `;
+
+        svg += renderSmartLabel(
+          'wall_top_lbl',
+          toPxX((g.capFrontTopX + g.capBackTopX) / 2),
+          toPxY(st.wallTopEL) - 20 * uiScale,
+          `天端コン(18-8BB W=${(g.spec.capWidth*1000).toFixed(0)} / 100下・直角 / A=${g.spec.capArea.toFixed(3)}m²) ▽${st.wallTopEL.toFixed(3)}
+ブロック350 / 裏込コン${(g.spec.backConcThick*1000).toFixed(0)} / 砕石300 (1:${g.wallSlopeVal})`,
+          { borderColor: C.wallStroke }
+        );
+      }
+
+      // ⑤ 止水コンクリート（歩道+300mm以上・厚さ100mm・裏込砕石区画内に水平配置）
+      if (showWaterstop) {
+        const wsPts = [
+          `${toPxX(g.wsFrontBot.x).toFixed(1)},${toPxY(g.wsBotEL).toFixed(1)}`,
+          `${toPxX(g.wsFrontTop.x).toFixed(1)},${toPxY(g.wsTopEL).toFixed(1)}`,
+          `${toPxX(g.wsBackTop.x).toFixed(1)},${toPxY(g.wsTopEL).toFixed(1)}`,
+          `${toPxX(g.wsBackBot.x).toFixed(1)},${toPxY(g.wsBotEL).toFixed(1)}`
+        ].join(' ');
+        svg += `<polygon points="${wsPts}" fill="${C.wsFill}" stroke="${C.wsStroke}" stroke-width="${1.5 * strokeW}"/>`;
+        svg += renderSmartLabel(
+          'waterstop_lbl',
+          toPxX((g.wsFrontBot.x + g.wsBackBot.x) / 2),
+          toPxY((g.wsBotEL + g.wsTopEL) / 2),
+          `止水コン (t=100mm / 裏込砕石下部)
+下端▽${g.wsBotEL.toFixed(3)} (歩道+${(g.wsRise*1000).toFixed(0)}mm)`,
+          { borderColor: C.wsStroke, fontSizeScale: 0.9 }
+        );
+      }
+
+      // 7. 現況地山線
+      if (showGround && st.groundProfile && st.groundProfile.length >= 2) {
+        const gpPts = st.groundProfile.map(p => `${toPxX(p.x).toFixed(1)},${toPxY(p.el).toFixed(1)}`).join(' ');
+        svg += `<polyline points="${gpPts}" fill="none" stroke="${C.ground}" stroke-width="${2.2 * strokeW}" />`;
+
+        if (isGroundEditMode) {
+          for (let i = 0; i < st.groundProfile.length - 1; i++) {
+            const p1 = st.groundProfile[i];
+            const p2 = st.groundProfile[i + 1];
+            svg += `<line data-ground-seg-idx="${i}" x1="${toPxX(p1.x)}" y1="${toPxY(p1.el)}" x2="${toPxX(p2.x)}" y2="${toPxY(p2.el)}" stroke="transparent" stroke-width="${12 * uiScale}" style="cursor: copy;"/>`;
+          }
+          st.groundProfile.forEach((p, idx) => {
+            svg += `<circle data-ground-pt-idx="${idx}" cx="${toPxX(p.x)}" cy="${toPxY(p.el)}" r="${5.5 * uiScale}" fill="#84cc16" stroke="#ffffff" stroke-width="${1.5 * strokeW}" style="cursor: move;"/>`;
+          });
+        }
+        const lastGp = st.groundProfile[st.groundProfile.length - 1];
+        svg += renderSmartLabel('ground_lbl', toPxX(lastGp.x - 0.6), toPxY(lastGp.el) - 16 * uiScale, `現況地山 ▽${lastGp.el.toFixed(3)}`, { borderColor: C.ground });
+      }
+
+      // 8. 切土計画線 ＋ 切土基準の斜め抜き板
+      if (showCutSlope) {
+        const cutPolyPts = g.cutPoints.map(p => `${toPxX(p.x)},${toPxY(p.el)}`).join(' ');
+        svg += `<polyline points="${cutPolyPts}" fill="none" stroke="${C.cutLine}" stroke-width="${2.5 * strokeW}" stroke-dasharray="7,3"/>`;
+
+        const midLowerX = (g.cutToeX + g.lowerTopX) / 2;
+        const midLowerEL = (g.cutToeEL + g.lowerTopEL) / 2;
+        svg += renderSmartLabel('slope_1_06_lbl', toPxX(midLowerX), toPxY(midLowerEL), `切土 1:${g.CUT_SLOPE}`, { borderColor: C.cutLine });
+
+        if (g.hasBench) {
+          const bMidX = (g.lowerTopX + g.upperToeX) / 2;
+          const bMidY = toPxY(st.benchEL);
+          svg += renderSmartLabel('bench_lbl', toPxX(bMidX), bMidY - 16 * uiScale, `小段 ▽${st.benchEL.toFixed(3)}\n(幅 W=${st.benchWidth.toFixed(2)}m)`, { borderColor: C.cutLine });
+        }
+
+        const diagStrokeW = Math.max(2.4, g.nukiThickM * scale * 0.85);
+        const d1BotX = g.cutToeX + g.diagOffsetM;
+        const d1TopX = g.lowerTopX + g.diagOffsetM;
+        svg += `
+          <line x1="${toPxX(d1BotX)}" y1="${toPxY(g.cutToeEL)}" x2="${toPxX(d1TopX)}" y2="${toPxY(g.lowerTopEL)}"
+                stroke="#b45309" stroke-width="${diagStrokeW}" opacity="0.88"/>
+          <line x1="${toPxX(d1BotX)}" y1="${toPxY(g.cutToeEL)}" x2="${toPxX(d1TopX)}" y2="${toPxY(g.lowerTopEL)}"
+                stroke="#fde047" stroke-width="${0.9 * strokeW}" stroke-dasharray="4,2"/>
+        `;
+        if (g.hasBench) {
+          const d2BotX = g.upperToeX + g.diagOffsetM;
+          const d2TopX = g.upperTopX + g.diagOffsetM;
+          svg += `
+            <line x1="${toPxX(d2BotX)}" y1="${toPxY(g.upperToeEL)}" x2="${toPxX(d2TopX)}" y2="${toPxY(g.upperTopEL)}"
+                  stroke="#b45309" stroke-width="${diagStrokeW}" opacity="0.88"/>
+            <line x1="${toPxX(d2BotX)}" y1="${toPxY(g.upperToeEL)}" x2="${toPxX(d2TopX)}" y2="${toPxY(g.upperTopEL)}"
+                  stroke="#fde047" stroke-width="${0.9 * strokeW}" stroke-dasharray="4,2"/>
+          `;
+        }
+      }
+
+      // 9. 丁張杭 ＆ 水平トンボ貫
+      const stakePxX = toPxX(st.stakeX);
+      const stakeTopPxY = toPxY(st.stakeTopEL);
+      const stakeBotPxY = toPxY(g.stakeBottomEL);
+      const stakeW = Math.max(2.6, STAKE_WIDTH_M * scale);
+
+      svg += `
+        <rect x="${stakePxX - stakeW / 2}" y="${stakeTopPxY}" width="${stakeW}" height="${Math.max(10, stakeBotPxY - stakeTopPxY)}"
+              fill="#2563eb" stroke="#1d4ed8" stroke-width="${1.2 * strokeW}" rx="${1 * uiScale}"/>
+      `;
+
+      const tomboTopPxY = toPxY(g.tomboTopEL);
+      const tomboBotPxY = toPxY(g.tomboBotEL);
+      const tomboDrawH = Math.max(3, tomboBotPxY - tomboTopPxY);
+      const tomboStartPxX = toPxX(g.tomboBackEndX);
+      const tomboEndPxX = toPxX(g.tomboFrontEndX);
+
+      svg += `
+        <rect x="${tomboStartPxX}" y="${tomboTopPxY}" width="${Math.max(4, tomboEndPxX - tomboStartPxX)}" height="${tomboDrawH}"
+              fill="#d97706" stroke="#78350f" stroke-width="${1.2 * strokeW}" rx="${1 * uiScale}"/>
+      `;
+
+      const refPxY = toPxY(g.refEL);
+      svg += `
+        <line x1="${tomboStartPxX - 5 * uiScale}" y1="${refPxY}" x2="${toPxX(g.slopeIntersectX)}" y2="${refPxY}"
+              stroke="#ef4444" stroke-width="${1.4 * strokeW}" stroke-dasharray="5,3"/>
+        <circle cx="${toPxX(g.slopeIntersectX)}" cy="${refPxY}" r="${3.2 * uiScale}" fill="#ef4444"/>
+      `;
+
+      // 10. 寸法線・ラベル
+      if (showDims) {
+        const refTag = g.isTopRef ? '抜天(管理)' : '抜下(管理)';
+        svg += renderSmartLabel('stake_top_tag', stakePxX, stakeTopPxY - 18 * uiScale, `杭天 ▽${st.stakeTopEL.toFixed(3)}`, { bgColor: '#1e3a8a', textColor: '#ffffff', borderColor: '#60a5fa' });
+        svg += renderSmartLabel('tombo_ref_tag', stakePxX, tomboBotPxY + 18 * uiScale, `${refTag} ▽${g.refEL.toFixed(3)}\n(幅${st.nukiWidthMm}mm / 前${g.frontLen.toFixed(2)}・後${g.backLen.toFixed(2)}m)`, { bgColor: '#78350f', textColor: '#fef3c7', borderColor: '#fbbf24' });
+
+        const dimStakeY = toPxY(Math.max(st.roadFH, st.stakeTopEL)) - 26 * uiScale;
+        svg += drawDimLine(nailPxX, dimStakeY, stakePxX, dimStakeY, `基準釘→杭芯 離れ = ${fmtSigned(g.distStakeFromNail)}m`, '#f43f5e', '#fda4af', placedBoxes, 'dim_nail_stake', uiScale, strokeW, isDark, C.tagBg, showLeaders, renderLeaderArrow);
+
+        if (showFoundation || showWall) {
+          const baseFrontPxX = toPxX(g.baseFrontX);
+          const dimBaseY = toPxY(st.excavationEL) + 34 * uiScale;
+          svg += `
+            <line x1="${nailPxX}" y1="${nailPxY}" x2="${nailPxX}" y2="${dimBaseY + 4 * uiScale}" stroke="#38bdf8" stroke-width="${0.8 * strokeW}" stroke-dasharray="2,2"/>
+            <line x1="${baseFrontPxX}" y1="${toPxY(g.matTopEL)}" x2="${baseFrontPxX}" y2="${dimBaseY + 4 * uiScale}" stroke="#38bdf8" stroke-width="${0.8 * strokeW}" stroke-dasharray="2,2"/>
+          `;
+          svg += drawDimLine(nailPxX, dimBaseY, baseFrontPxX, dimBaseY, `基準釘→基礎コン前面 = ${fmtSigned(g.distBaseFrontFromNail)}m`, '#0284c7', '#7dd3fc', placedBoxes, 'dim_nail_base', uiScale, strokeW, isDark, C.tagBg, showLeaders, renderLeaderArrow);
+        }
+
+        if (g.hasBench && showCutSlope) {
+          const benchFrontPxX = toPxX(g.lowerTopX);
+          const shoulderPxX = toPxX(g.upperTopX);
+          const dimBenchY = toPxY(st.benchEL) + 20 * uiScale;
+          svg += drawDimLine(stakePxX, dimBenchY, benchFrontPxX, dimBenchY, `杭芯→小段前面 ${fmtSigned(g.distStakeToBenchFront)}m`, C.dimLine, C.dimText, placedBoxes, 'dim_stake_bench_front', uiScale, strokeW, isDark, C.tagBg, showLeaders, renderLeaderArrow);
+
+          const dimShoulderY = toPxY(g.upperTopEL) - 22 * uiScale;
+          svg += drawDimLine(stakePxX, dimShoulderY, shoulderPxX, dimShoulderY, `杭芯→最終法肩 ${fmtSigned(g.distStakeToFinalShoulder)}m`, C.expLine, C.expLine, placedBoxes, 'dim_stake_shoulder', uiScale, strokeW, isDark, C.tagBg, showLeaders, renderLeaderArrow);
+        }
+      }
+
+      // 11. ユーザー追加の任意寸法線描画（右クリック削除対応）
+      const stationCustomDims = (customDimsByStation && Array.isArray(customDimsByStation[st.id])) ? customDimsByStation[st.id] : [];
+      stationCustomDims.forEach((cd) => {
+        if (!cd || !cd.p1 || !cd.p2) return;
+        const p1x = Number(cd.p1.x), p1el = Number(cd.p1.el ?? cd.p1.y);
+        const p2x = Number(cd.p2.x), p2el = Number(cd.p2.el ?? cd.p2.y);
+        if (!isFinite(p1x) || !isFinite(p1el) || !isFinite(p2x) || !isFinite(p2el)) return;
+        const x1 = toPxX(p1x), y1 = toPxY(p1el);
+        const x2 = toPxX(p2x), y2 = toPxY(p2el);
+        const dx = p2x - p1x;
+        const dy = p2el - p1el;
+        const dist = Math.hypot(dx, dy);
+        const label = `L=${dist.toFixed(3)}m (ΔX=${fmtSigned(dx)}, ΔH=${fmtSigned(dy)})`;
+        svg += renderCustomDimension(cd.id || ('cd_' + Math.random()), x1, y1, x2, y2, label, placedBoxes, uiScale, strokeW, C.tagBg);
+      });
+
+      // 12. 任意寸法線作図モード中のラバーバンド＆スナップマーカー（端点□・中間点△・交点×）
+      if (isCustomDimMode) {
+        if (customDimStep === 1 && customDimP1) {
+          const p1x = toPxX(customDimP1.x);
+          const p1y = toPxY(customDimP1.el);
+          svg += `<circle cx="${p1x}" cy="${p1y}" r="${4.5 * uiScale}" fill="#22d3ee" stroke="#ffffff" stroke-width="${1.2 * strokeW}"/>`;
+          const targetPt = activeSnapPoint
+            ? { x: activeSnapPoint.x, el: activeSnapPoint.el }
+            : (cursorSvgX !== null ? { x: fromPxX(cursorSvgX), el: fromPxY(cursorSvgY) } : null);
+          if (targetPt) {
+            const tx = toPxX(targetPt.x), ty = toPxY(targetPt.el);
+            const dist = Math.hypot(targetPt.x - customDimP1.x, targetPt.el - customDimP1.el);
+            svg += `<line x1="${p1x}" y1="${p1y}" x2="${tx}" y2="${ty}" stroke="#22d3ee" stroke-width="${1.5 * strokeW}" stroke-dasharray="4,3"/>`;
+            svg += `<text x="${((p1x + tx) / 2).toFixed(1)}" y="${((p1y + ty) / 2 - 8 * uiScale).toFixed(1)}" fill="#22d3ee" font-size="${fontSizeBase}" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">L=${dist.toFixed(3)}m</text>`;
+          }
+        }
+        if (activeSnapPoint) {
+          const sx = toPxX(activeSnapPoint.x);
+          const sy = toPxY(activeSnapPoint.el);
+          const r = 6.5 * uiScale;
+          let marker = '';
+          let typeText = '';
+          if (activeSnapPoint.type === 'endpoint') {
+            typeText = '端点';
+            marker = `<rect x="${sx - r}" y="${sy - r}" width="${r * 2}" height="${r * 2}" fill="none" stroke="#22d3ee" stroke-width="${2.0 * strokeW}"/>`;
+          } else if (activeSnapPoint.type === 'midpoint') {
+            typeText = '中間点';
+            marker = `<polygon points="${sx},${sy - r * 1.2} ${sx - r * 1.1},${sy + r} ${sx + r * 1.1},${sy + r}" fill="none" stroke="#facc15" stroke-width="${2.0 * strokeW}"/>`;
+          } else {
+            typeText = '交点';
+            marker = `<line x1="${sx - r}" y1="${sy - r}" x2="${sx + r}" y2="${sy + r}" stroke="#fb7185" stroke-width="${2.2 * strokeW}"/>
+                      <line x1="${sx - r}" y1="${sy + r}" x2="${sx + r}" y2="${sy - r}" stroke="#fb7185" stroke-width="${2.2 * strokeW}"/>`;
+          }
+          svg += `
+            <g>
+              ${marker}
+              <rect x="${sx + 8 * uiScale}" y="${sy - 18 * uiScale}" width="${measureMultilineText([`${typeText}: ${activeSnapPoint.label}`], fontSizeBase * 0.9) + 10 * uiScale}" height="${fontSizeBase * 1.5}" rx="3" fill="rgba(15,23,42,0.92)" stroke="#22d3ee" stroke-width="0.9"/>
+              <text x="${sx + 13 * uiScale}" y="${sy - 6 * uiScale}" fill="#67e8f9" font-size="${(fontSizeBase * 0.9).toFixed(1)}" font-weight="bold" font-family="JetBrains Mono, Noto Sans JP">${typeText}: ${escapeXml(activeSnapPoint.label)}</text>
+            </g>
+          `;
+        }
+      }
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+        applyCadViewBox();
+      } catch (err) {
+        console.error('renderSVG error:', err);
+        const detail = err && err.stack ? err.stack.split('\n').slice(0, 4).join(' | ') : (err && err.message ? err.message : String(err));
+        container.innerHTML = `<div class="p-4 text-xs font-mono text-amber-300 whitespace-pre-wrap">描画エラーが発生しました: ${escapeXml(detail)}</div>`;
+      }
+    }
+
+    function drawDimLine(x1, y1, x2, y2, label, lineColor, textColor, placedBoxes, key, uiScale, strokeW, isDark, defaultBg, showLeaders, renderLeaderArrow) {
+      const st = stations[currentIdx];
+      const fullKey = `${st.id}_${key}`;
+      if (hiddenLabels[fullKey]) return '';
+
+      const midX = (x1 + x2) / 2;
+      const arr = 5.5 * uiScale;
+      const hArr = 2.8 * uiScale;
+      const fs = Math.max(5.5, Math.min(17.0, 9.4 * uiScale * labelFontScale));
+      const padX = 8 * uiScale;
+      const padY = 4 * uiScale;
+      const estW = Math.max(30 * uiScale, measureMultilineText([label], fs) + padX * 2);
+      const estH = fs * 1.36 + padY * 2;
+
+      const userOff = customLabelOffsets[fullKey] || { dx: 0, dy: 0 };
+      const hasManual = Math.abs(userOff.dx) > 0.01 || Math.abs(userOff.dy) > 0.01;
+
+      let bx = midX - estW / 2 + userOff.dx;
+      let by = (y1 - fs * 1.1) - estH / 2 + userOff.dy;
+
+      if (!hasManual) {
+        const candidates = [
+          { dx: 0, dy: 0 },
+          { dx: 0, dy: -(estH + 5 * uiScale) },
+          { dx: 0, dy: estH + 8 * uiScale },
+          { dx: -estW * 0.52, dy: -(estH + 3 * uiScale) },
+          { dx: estW * 0.52, dy: -(estH + 3 * uiScale) }
+        ];
+        for (const c of candidates) {
+          const trial = { x: midX - estW / 2 + c.dx, y: (y1 - fs * 1.1) - estH / 2 + c.dy, w: estW, h: estH };
+          const hit = placedBoxes.some(p => !(trial.x + trial.w + 3 * uiScale < p.x || p.x + p.w + 3 * uiScale < trial.x || trial.y + trial.h + 3 * uiScale < p.y || p.y + p.h + 3 * uiScale < trial.y));
+          if (!hit) { bx = trial.x; by = trial.y; break; }
+        }
+      }
+      placedBoxes.push({ x: bx, y: by, w: estW, h: estH });
+
+      const cx = bx + estW / 2;
+      const cy = by + estH / 2;
+      const dir = x2 >= x1 ? 1 : -1;
+
+      const customAnc = customAnchorOffsets && customAnchorOffsets[fullKey];
+      const hasValidAnc = customAnc && typeof customAnc.x === 'number' && typeof customAnc.el === 'number' && lastSvgTransform;
+      const ancX = hasValidAnc ? lastSvgTransform.toPxX(customAnc.x) : midX;
+      const ancY = hasValidAnc ? lastSvgTransform.toPxY(customAnc.el) : y1;
+
+      let leader = '';
+      if (showLeaders) {
+        const clampedX = Math.max(bx, Math.min(bx + estW, ancX));
+        const clampedY = Math.max(by, Math.min(by + estH, ancY));
+        leader = renderLeaderArrow(clampedX, clampedY, ancX, ancY, lineColor, key);
+      }
+
+      const hideHighlight = isHideLabelMode ? `stroke="#f43f5e" stroke-dasharray="3,2" stroke-width="${1.5 * strokeW}"` : `stroke="${lineColor}" stroke-width="${0.9 * strokeW}"`;
+      const cursorStyle = isHideLabelMode ? 'pointer' : 'grab';
+
+      return `
+        <g>
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lineColor}" stroke-width="${1.3 * strokeW}"/>
+          <polygon points="${x1},${y1} ${x1 + arr * dir},${y1 - hArr} ${x1 + arr * dir},${y1 + hArr}" fill="${lineColor}"/>
+          <polygon points="${x2},${y2} ${x2 - arr * dir},${y2 - hArr} ${x2 - arr * dir},${y2 + hArr}" fill="${lineColor}"/>
+          ${leader}
+          <g data-label-key="${key}" style="cursor: ${cursorStyle};">
+            <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${estW.toFixed(1)}" height="${estH.toFixed(1)}" rx="${3 * uiScale}"
+                  fill="${defaultBg}" ${hideHighlight}/>
+            <text x="${cx.toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" fill="${textColor}" font-size="${fs.toFixed(2)}" font-weight="bold"
+                  text-anchor="middle" font-family="JetBrains Mono, Noto Sans JP, sans-serif">${escapeXml(label)}</text>
+          </g>
+        </g>
+      `;
+    }
+
+    function renderCustomDimension(id, x1, y1, x2, y2, label, placedBoxes, uiScale, strokeW, defaultBg) {
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+      const fs = Math.max(5.5, Math.min(16.0, 9.2 * uiScale * labelFontScale));
+      const padX = 8 * uiScale;
+      const padY = 4 * uiScale;
+      const estW = Math.max(36 * uiScale, measureMultilineText([label], fs) + padX * 2);
+      const estH = fs * 1.36 + padY * 2;
+      const bx = midX - estW / 2;
+      const by = midY - estH - 6 * uiScale;
+      placedBoxes.push({ x: bx, y: by, w: estW, h: estH });
+
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const aLen = 6 * uiScale;
+      const aWid = 2.8 * uiScale;
+      const a1p1x = x1 + aLen * Math.cos(ang) + aWid * Math.sin(ang);
+      const a1p1y = y1 + aLen * Math.sin(ang) - aWid * Math.cos(ang);
+      const a1p2x = x1 + aLen * Math.cos(ang) - aWid * Math.sin(ang);
+      const a1p2y = y1 + aLen * Math.sin(ang) + aWid * Math.cos(ang);
+
+      const a2p1x = x2 - aLen * Math.cos(ang) + aWid * Math.sin(ang);
+      const a2p1y = y2 - aLen * Math.sin(ang) - aWid * Math.cos(ang);
+      const a2p2x = x2 - aLen * Math.cos(ang) - aWid * Math.sin(ang);
+      const a2p2y = y2 - aLen * Math.sin(ang) + aWid * Math.cos(ang);
+
+      return `
+        <g data-custom-dim-id="${escapeXml(id)}" style="cursor: pointer;" title="右クリックでこの寸法線を削除">
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#22d3ee" stroke-width="${1.5 * strokeW}"/>
+          <polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${a1p1x.toFixed(1)},${a1p1y.toFixed(1)} ${a1p2x.toFixed(1)},${a1p2y.toFixed(1)}" fill="#22d3ee"/>
+          <polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${a2p1x.toFixed(1)},${a2p1y.toFixed(1)} ${a2p2x.toFixed(1)},${a2p2y.toFixed(1)}" fill="#22d3ee"/>
+          <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${3 * uiScale}" fill="#22d3ee"/>
+          <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${3 * uiScale}" fill="#22d3ee"/>
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${estW.toFixed(1)}" height="${estH.toFixed(1)}" rx="${3 * uiScale}"
+                fill="${defaultBg}" stroke="#22d3ee" stroke-width="${1.0 * strokeW}"/>
+          <text x="${(bx + estW / 2).toFixed(1)}" y="${(by + estH / 2 + fs * 0.36).toFixed(1)}" fill="#67e8f9" font-size="${fs.toFixed(2)}" font-weight="bold"
+                text-anchor="middle" font-family="JetBrains Mono, Noto Sans JP, sans-serif">${escapeXml(label)}</text>
+        </g>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 一括設定・CSV出力・JSON入出力
+    // =========================================================================
+    function openBatchModal() {
+      const m = document.getElementById('batchModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeBatchModal() {
+      const m = document.getElementById('batchModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function applyBatchSettings() {
+      const refX = parseFloat(document.getElementById('batch_refNailX').value);
+      const baseMode = document.getElementById('batch_tomboBaseMode').value;
+      const rise = parseFloat(document.getElementById('batch_tomboRise').value);
+      const nukiW = parseFloat(document.getElementById('batch_nukiWidthMm').value);
+
+      stations.forEach(st => {
+        if (!isNaN(refX)) st.refNailX = refX;
+        if (baseMode === 'bench' || baseMode === 'excavation') st.tomboBaseMode = baseMode;
+        if (!isNaN(rise)) st.tomboRiseFromToe = rise;
+        if (!isNaN(nukiW) && nukiW > 0) st.nukiWidthMm = nukiW;
+      });
+      saveToStorage();
+      syncEditorInputs();
+      renderAll();
+      closeBatchModal();
+    }
+    function resetToDefault() {
+      stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS)).map(normalizeStation);
+      customLabelOffsets = {};
+      customAnchorOffsets = {};
+      hiddenLabels = {};
+      customDimsByStation = {};
+      labelFontScale = 1.0;
+      document.getElementById('inp_labelFontScale').value = 100;
+      document.getElementById('lbl_labelFontScale').textContent = '100%';
+      updateHiddenCountBadge();
+      saveToStorage();
+      syncEditorInputs();
+      renderAll();
+      closeBatchModal();
+    }
+    function exportCSV() {
+      const headers = [
+        '測点', '追加距離(m)', '管理基準釘X(m)', '基礎床付EL_支持力下端(m)', '小段床付EL(m)', '基礎コン前面_基準釘離れ(m)',
+        '石積み天端EL(m)', '杭芯X(ブロック背中0)(m)', '基準釘→杭芯離れ(m)', '杭天EL(m)',
+        'トンボ管理EL(m)', '杭天→管理点差(m)', '杭芯→小段前面離れ(m)', '杭芯→最終法肩離れ(m)', '備考'
+      ];
+      const rows = stations.map(st => {
+        const g = calcStationGeometry(st);
+        return [
+          st.name, st.dist.toFixed(3), st.refNailX.toFixed(3), st.excavationEL.toFixed(3),
+          st.useBenchBed ? st.benchBedEL.toFixed(3) : '',
+          g.distBaseFrontFromNail.toFixed(3), st.wallTopEL.toFixed(3), st.stakeX.toFixed(3),
+          g.distStakeFromNail.toFixed(3), st.stakeTopEL.toFixed(3), g.refEL.toFixed(3),
+          g.dhToRef.toFixed(3), g.hasBench ? g.distStakeToBenchFront.toFixed(3) : '',
+          g.distStakeToFinalShoulder.toFixed(3), `"${(st.note || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+      const blob = new Blob(['\uFEFF' + headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `丁張設置早見表_県道401号瀬谷柏尾.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({
+        stations, customLabelOffsets, customAnchorOffsets, hiddenLabels, customDimsByStation, labelFontScale
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `丁張データ_県道401号瀬谷柏尾.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            stations = parsed.map(normalizeStation);
+          } else if (parsed && Array.isArray(parsed.stations)) {
+            stations = parsed.stations.map(normalizeStation);
+            if (parsed.customLabelOffsets) customLabelOffsets = parsed.customLabelOffsets;
+            if (parsed.customAnchorOffsets) customAnchorOffsets = parsed.customAnchorOffsets;
+            if (parsed.hiddenLabels) hiddenLabels = parsed.hiddenLabels;
+            if (parsed.customDimsByStation) customDimsByStation = parsed.customDimsByStation;
+            if (typeof parsed.labelFontScale === 'number') {
+              labelFontScale = parsed.labelFontScale;
+              document.getElementById('inp_labelFontScale').value = Math.round(labelFontScale * 100);
+              document.getElementById('lbl_labelFontScale').textContent = `${Math.round(labelFontScale * 100)}%`;
+            }
+          }
+          saveToStorage();
+          populateStationSelect();
+          selectStation(0, true);
+        } catch (err) { console.error(err); }
+      };
+      reader.readAsText(file);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
