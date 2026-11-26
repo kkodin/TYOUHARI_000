@@ -577,6 +577,10 @@
       <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50">
         <div class="flex items-center gap-2">
           <h2 class="font-bold text-sm text-slate-900">✏️ 測点データ入力表</h2>
+          <span class="flex items-center gap-1 text-[12px]">
+            <button type="button" id="btnGridViewBerm" onclick="setGridView('berm')">小段の法丁張</button>
+            <button type="button" id="btnGridViewAll" onclick="setGridView('all')">全部の列</button>
+          </span>
           <span class="text-[11px] text-slate-500">Excel から貼り付け可（Ctrl+V）／ 矢印・Enter で移動 ／ 灰色の列は計算結果</span>
         </div>
         <div class="flex items-center gap-1.5 text-[11px]">
@@ -714,7 +718,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.4, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.700, baseConcThickness: 0.350, waterstopHeight: 0.300, waterstopWidth: 0.250,
-        cutSlope: 0.6, benchMode: 'no', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'no', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 2.500, stakeTopEL: 42.600,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -729,7 +733,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.4, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.750, baseConcThickness: 0.350, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'no', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.200, stakeTopEL: 42.750,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -744,7 +748,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.51, matWidth: 0.960, matThickness: 0.300,
         baseConcWidth: 0.650, baseConcThickness: 0.300, waterstopHeight: 0.300, waterstopWidth: 0.250,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.100, stakeTopEL: 42.750,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -759,7 +763,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.750, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'no', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.300, stakeTopEL: 42.800,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -774,7 +778,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.800, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.400, stakeTopEL: 42.800,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -786,90 +790,90 @@
         refNailX: 0.200, refNailEL: 41.983, sidewalkWidthLineX: 2.000,
         roadFH: 41.979, excavationEL: 40.960, wallTopEL: 47.920, groundEL: 48.050,
         baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
-        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        useBenchBed: false, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 7.350, stakeTopEL: 47.160,
         tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
         sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
-        sheetPileX: 0.800, note: '段掘り区間 小段▽46.660(幅1.0m)'
+        sheetPileX: 0.800, note: '段掘り区間 小段▽44.660(幅1.0m)'
       },
       {
         id: 'NO.6', name: 'NO.6', dist: 60.000,
         refNailX: 0.200, refNailEL: 41.985, sidewalkWidthLineX: 2.000,
         roadFH: 41.981, excavationEL: 40.960, wallTopEL: 47.940, groundEL: 48.050,
         baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
-        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        useBenchBed: false, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 7.350, stakeTopEL: 47.160,
         tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
         sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
-        sheetPileX: 0.800, note: '標準断面(2/22) 最大切土部 小段▽46.660'
+        sheetPileX: 0.800, note: '標準断面(2/22) 最大切土部 小段▽44.660'
       },
       {
         id: 'NO.7', name: 'NO.7', dist: 70.000,
         refNailX: 0.200, refNailEL: 41.957, sidewalkWidthLineX: 2.000,
         roadFH: 41.953, excavationEL: 40.960, wallTopEL: 47.290, groundEL: 47.550,
         baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
-        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        useBenchBed: false, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 7.350, stakeTopEL: 47.150,
         tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
         sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
-        sheetPileX: 0.800, note: '段掘り区間 小段▽46.660(幅1.0m)'
+        sheetPileX: 0.800, note: '段掘り区間 小段▽44.660(幅1.0m)'
       },
       {
         id: 'NO.8', name: 'NO.8', dist: 80.000,
         refNailX: 0.200, refNailEL: 41.919, sidewalkWidthLineX: 2.000,
         roadFH: 41.915, excavationEL: 40.960, wallTopEL: 47.280, groundEL: 47.500,
         baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
-        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        useBenchBed: false, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 7.350, stakeTopEL: 47.150,
         tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
         sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
-        sheetPileX: 0.800, note: '段掘り区間 小段▽46.660(幅1.0m)'
+        sheetPileX: 0.800, note: '段掘り区間 小段▽44.660(幅1.0m)'
       },
       {
         id: 'NO.8+6.670', name: 'NO.8+6.670', dist: 86.670,
         refNailX: 0.200, refNailEL: 41.910, sidewalkWidthLineX: 2.000,
         roadFH: 41.906, excavationEL: 40.960, wallTopEL: 47.217, groundEL: 47.450,
         baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
-        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        useBenchBed: false, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 7.350, stakeTopEL: 47.150,
         tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
         sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
-        sheetPileX: 0.800, note: '折れ点・段掘り区間 小段▽46.660'
+        sheetPileX: 0.800, note: '折れ点・段掘り区間 小段▽44.660'
       },
       {
         id: 'NO.9', name: 'NO.9', dist: 90.000,
         refNailX: 0.200, refNailEL: 41.902, sidewalkWidthLineX: 2.000,
         roadFH: 41.898, excavationEL: 40.960, wallTopEL: 47.118, groundEL: 47.300,
         baseBedFrontMargin: 0.25, baseBedBackMargin: 0.25,
-        useBenchBed: true, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
+        useBenchBed: false, benchBedEL: 46.640, benchBedWidth: 1.15, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.850, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 7.350, stakeTopEL: 47.150,
         tomboBaseMode: 'bench', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
         sidewalkSlopePct: 1.0, sidewalkAdvanceLen: 2.000,
-        sheetPileX: 0.800, note: '段掘り終点付近 小段▽46.660'
+        sheetPileX: 0.800, note: '段掘り終点付近 小段▽44.660'
       },
       {
         id: 'NO.10', name: 'NO.10', dist: 100.000,
@@ -879,7 +883,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.5, matWidth: 1.280, matThickness: 0.300,
         baseConcWidth: 0.750, baseConcThickness: 0.400, waterstopHeight: 0.300, waterstopWidth: 0.300,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.300, stakeTopEL: 42.650,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -894,7 +898,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.51, matWidth: 0.960, matThickness: 0.300,
         baseConcWidth: 0.650, baseConcThickness: 0.300, waterstopHeight: 0.300, waterstopWidth: 0.250,
-        cutSlope: 0.6, benchMode: 'auto', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'auto', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.100, stakeTopEL: 42.650,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -909,7 +913,7 @@
         useBenchBed: false, benchBedEL: 46.600, benchBedWidth: 1.20, benchBedSlopePct: 2.0,
         wallTopSetback: 0.171, wallSlope: 0.51, matWidth: 0.960, matThickness: 0.300,
         baseConcWidth: 0.650, baseConcThickness: 0.300, waterstopHeight: 0.300, waterstopWidth: 0.250,
-        cutSlope: 0.6, benchMode: 'no', benchEL: 46.660, benchWidth: 1.000,
+        cutSlope: 0.6, benchMode: 'no', benchEL: 44.660, benchWidth: 1.000,
         stakeX: 3.000, stakeTopEL: 42.550,
         tomboBaseMode: 'excavation', tomboRiseFromToe: 0.300, tomboRefEdge: 'bottom', nukiWidthMm: 90,
         tomboFrontLen: null, tomboBackLen: null,
@@ -1039,7 +1043,11 @@
         tomboRefEdge: raw.tomboRefEdge === 'top' ? 'top' : 'bottom',
         slopeNukiEdge: raw.slopeNukiEdge === 'top' ? 'top' : 'bottom',
         wallType: ['n04', 'n05_3', 'n05_35', 'n05_5'].includes(raw.wallType) ? raw.wallType : 'auto',
-        tyouMode: raw.tyouMode === 'shoulder' ? 'shoulder' : 'toe',
+        tyouMode: ['shoulder', 'berm'].includes(raw.tyouMode) ? raw.tyouMode : 'toe',
+        bermStakeDist: toNum(raw.bermStakeDist, 0.500),
+        bermStakeTopEL: (() => { const v = toNum(raw.bermStakeTopEL, NaN); return isNaN(v) ? null : v; })(),
+        bermTomboRise: toNum(raw.bermTomboRise, 0.300),
+        bermNukiOffset: toNum(raw.bermNukiOffset, 0.120),
         shoulderTarget: raw.shoulderTarget === 'bench' ? 'bench' : 'final',
         shoulderUp: toNum(raw.shoulderUp, 0.300),
         nukiDiff: toNum(raw.nukiDiff, 0),
@@ -1368,7 +1376,9 @@
       let hasBench = false;
       if (st.benchMode === 'yes') hasBench = true;
       else if (st.benchMode === 'no') hasBench = false;
-      else hasBench = (totalCutHeight > 5.000) && (groundAtUpper > st.benchEL + 0.300);
+      // 自動：石積天端が小段より高いところに小段がある（2026-11-26 利用者：小段 ▽44.660 は No.10+2.201 でなくなる。
+      //   NO.10 天端 44.936 → NO.11 43.682 を割り振ると No.10+2.201 で 44.660 になり、ちょうどそこで切れる）
+      else hasBench = (st.wallTopEL > st.benchEL + 0.0005) && (groundAtUpper > st.benchEL + 0.0005);
 
       let cutPoints = [];
       let lowerTopX, lowerTopEL, upperToeX, upperToeEL, upperTopX, upperTopEL;
@@ -1408,63 +1418,86 @@
       const benchBedBackEL = parseFloat((st.benchBedEL + (st.benchBedWidth || 1.15) * ((st.benchBedSlopePct || 2.0) / 100)).toFixed(3));
 
       // 9. 管理基準点からの各離れ・杭・トンボ計算
+      // 切土の丁張：toe＝法尻丁張／shoulder＝法肩丁張／berm＝小段の法丁張（杭は小段の上、小段より下の法にかける）
+      const wantBerm = st.tyouMode === 'berm';
+      const tyouMode = wantBerm ? (hasBench ? 'berm' : 'toe') : (st.tyouMode === 'shoulder' ? 'shoulder' : 'toe');
+      const isBerm = tyouMode === 'berm';
+      const bermNoBench = wantBerm && !hasBench;
+      const bermStakeDist = (typeof st.bermStakeDist === 'number' && isFinite(st.bermStakeDist)) ? st.bermStakeDist : 0.500;
+      const bermTopIsInput = typeof st.bermStakeTopEL === 'number' && isFinite(st.bermStakeTopEL);
+      const stakeX = isBerm ? parseFloat((lowerTopX + bermStakeDist).toFixed(3)) : st.stakeX;
+      const stakeTopEL = isBerm ? (bermTopIsInput ? st.bermStakeTopEL : parseFloat((st.benchEL + 0.600).toFixed(3))) : st.stakeTopEL;
+      const bermStakeOffBench = isBerm && (bermStakeDist < 0 || bermStakeDist > st.benchWidth + 1e-6);
+
       const nailX = st.refNailX;
       const distBaseFrontFromNail = baseFrontX - nailX;
       const distMatFrontFromNail = matFrontX - nailX;
       const distWallFrontToeFromNail = wallFrontToeX - nailX;
       const distWallFrontTopFromNail = wallFrontTopX - nailX;
-      const distStakeFromNail = st.stakeX - nailX;
+      const distStakeFromNail = stakeX - nailX;
 
-      const groundELAtStake = sampleGroundELAtX(st.groundProfile, st.stakeX);
-      let stakeBottomEL = Math.min(groundELAtStake, st.stakeTopEL - 0.35);
-      if (hasBench && st.stakeX >= lowerTopX - 0.10 && st.stakeX <= upperToeX + 0.10) {
+      const groundELAtStake = sampleGroundELAtX(st.groundProfile, stakeX);
+      let stakeBottomEL = Math.min(groundELAtStake, stakeTopEL - 0.35);
+      if (hasBench && stakeX >= lowerTopX - 0.10 && stakeX <= upperToeX + 0.10) {
         stakeBottomEL = st.benchEL - 0.15;
-      } else if (st.stakeX >= cutToeX - 0.20) {
-        stakeBottomEL = Math.max(st.excavationEL - 0.20, Math.min(groundELAtStake - 0.20, st.stakeTopEL - 0.50));
+      } else if (stakeX >= cutToeX - 0.20) {
+        stakeBottomEL = Math.max(st.excavationEL - 0.20, Math.min(groundELAtStake - 0.20, stakeTopEL - 0.50));
       } else {
         stakeBottomEL = groundELAtStake - 0.25;
       }
 
-      // ---- 切土の丁張：法尻丁張（toe：小段・床付から上がった水平貫）／法肩丁張（shoulder：杭天＋④の水平貫、法貫は法肩を通って上へ） ----
-      const tyouMode = st.tyouMode === 'shoulder' ? 'shoulder' : 'toe';
-      const isBenchBase = st.tomboBaseMode === 'bench';
+      const isBenchBase = isBerm ? true : st.tomboBaseMode === 'bench';
       const nukiThickM = Math.max(0.01, (st.nukiWidthMm || 90) / 1000);
       const isTopRef = st.tomboRefEdge === 'top';
-      const diagOffsetM = (typeof st.slopeNukiOffset === 'number' && isFinite(st.slopeNukiOffset)) ? st.slopeNukiOffset : 0.12;
       const slopeNukiEdge = st.slopeNukiEdge === 'top' ? 'top' : 'bottom';
       const shoulderUp = (typeof st.shoulderUp === 'number' && isFinite(st.shoulderUp)) ? st.shoulderUp : 0.300;
       const nukiDiff = (typeof st.nukiDiff === 'number' && isFinite(st.nukiDiff)) ? st.nukiDiff : 0;
+      // 小段の法丁張：法貫の線は法面から直角に bermNukiOffset だけ外（谷側・空中側）へ。水平に直すと ×√(1+n²)
+      const bermNukiOffset = (typeof st.bermNukiOffset === 'number' && isFinite(st.bermNukiOffset)) ? st.bermNukiOffset : 0.120;
+      const slopeLen1 = Math.sqrt(1 + CUT_SLOPE * CUT_SLOPE);
+      const diagOffsetM = isBerm
+        ? -bermNukiOffset * slopeLen1
+        : ((typeof st.slopeNukiOffset === 'number' && isFinite(st.slopeNukiOffset)) ? st.slopeNukiOffset : 0.12);
       // 丁張をかける法面（始点 → 法肩）
       let sX0, sE0, sX1, sE1;
-      const useUpper = tyouMode === 'shoulder' ? (hasBench && st.shoulderTarget !== 'bench') : (isBenchBase && hasBench);
+      const useUpper = isBerm ? false : (tyouMode === 'shoulder' ? (hasBench && st.shoulderTarget !== 'bench') : (isBenchBase && hasBench));
       if (useUpper) { sX0 = upperToeX; sE0 = upperToeEL; sX1 = upperTopX; sE1 = upperTopEL; }
       else { sX0 = cutToeX; sE0 = cutToeEL; sX1 = lowerTopX; sE1 = lowerTopEL; }
       const slopeXAt = (e) => sX0 + (e - sE0) * CUT_SLOPE;
-      const baseRefEL = tyouMode === 'shoulder' ? st.stakeTopEL : (isBenchBase ? st.benchEL : st.excavationEL);
-      const refEL = tyouMode === 'shoulder' ? parseFloat((st.stakeTopEL + nukiDiff).toFixed(3)) : baseRefEL + st.tomboRiseFromToe;
+      const bermTomboRise = (typeof st.bermTomboRise === 'number' && isFinite(st.bermTomboRise)) ? st.bermTomboRise : 0.300;
+      const baseRefEL = tyouMode === 'shoulder' ? stakeTopEL : (isBenchBase ? st.benchEL : st.excavationEL);
+      const refEL = tyouMode === 'shoulder' ? parseFloat((stakeTopEL + nukiDiff).toFixed(3))
+        : parseFloat((baseRefEL + (isBerm ? bermTomboRise : st.tomboRiseFromToe)).toFixed(3));
       const tomboBotEL = isTopRef ? (refEL - nukiThickM) : refEL;
       const tomboTopEL = isTopRef ? refEL : (refEL + nukiThickM);
-      const dhToRef = refEL - st.stakeTopEL;
+      const dhToRef = refEL - stakeTopEL;
+      const stakeTopToTombo = stakeTopEL - refEL;              // 杭頭からトンボ（合わせる縁）までの下がり
 
       const activeSlopeStartX = sX0;
       const activeSlopeStartEL = sE0;
       const slopeIntersectX = slopeXAt(refEL);                 // 貫の高さでの法面の線
-      const distToSlopeIntersect = slopeIntersectX - st.stakeX;
+      const distToSlopeIntersect = slopeIntersectX - stakeX;
       const boardLineX = slopeIntersectX + diagOffsetM;        // 貫の高さでの法貫の線（合わせる縁）
-      const distStakeToBoardLine = boardLineX - st.stakeX;
+      const distStakeToBoardLine = boardLineX - stakeX;
       const shoulderX = sX1, shoulderEL = sE1;
       const shoulderMinusRef = shoulderEL - refEL;             // ③ 法肩 − 抜下
+      // 法貫の線が杭芯を通る高さ（小段の法丁張で使う）
+      const boardAtStakeEL = parseFloat((sE0 + (stakeX - diagOffsetM - sX0) / CUT_SLOPE).toFixed(3));
+      const stakeTopToBoardAtStake = stakeTopEL - boardAtStakeEL;
 
-      const distStakeToBenchFront = lowerTopX - st.stakeX;
-      const distStakeToUpperToe = upperToeX - st.stakeX;
-      const distStakeToFinalShoulder = upperTopX - st.stakeX;
-      const distStakeToCutToe = cutToeX - st.stakeX;
+      const distStakeToBenchFront = lowerTopX - stakeX;
+      const distStakeToUpperToe = upperToeX - stakeX;
+      const distStakeToFinalShoulder = upperTopX - stakeX;
+      const distStakeToCutToe = cutToeX - stakeX;
 
       // 法貫の範囲：下（法尻側）へは伸ばさない
       let sbE0, sbE1;
       if (tyouMode === 'shoulder') {
         sbE0 = Math.min(shoulderEL, tomboBotEL - 0.05);
         sbE1 = Math.max(shoulderEL + shoulderUp, tomboTopEL + 0.05);
+      } else if (isBerm) {
+        sbE0 = tomboBotEL - 0.05;
+        sbE1 = Math.max(tomboTopEL + 0.30, boardAtStakeEL + 0.15);
       } else {
         sbE0 = tomboBotEL - 0.05;
         sbE1 = Math.min(sE1, tomboTopEL + 1.20);
@@ -1473,15 +1506,15 @@
       const slopeBoard = { x0: slopeXAt(sbE0) + diagOffsetM, e0: sbE0, x1: slopeXAt(sbE1) + diagOffsetM, e1: sbE1, n: CUT_SLOPE, edge: slopeNukiEdge };
 
       // 水平貫は法貫の線まで届く長さにする
-      const reachFront = Math.max(0, boardLineX - st.stakeX), reachBack = Math.max(0, st.stakeX - boardLineX);
+      const reachFront = Math.max(0, boardLineX - stakeX), reachBack = Math.max(0, stakeX - boardLineX);
       const defaultFrontLen = Math.max(0.500, parseFloat((reachFront + 0.250).toFixed(3)));
       const defaultBackLen = Math.max(0.400, parseFloat((reachBack + 0.250).toFixed(3)));
 
-      const frontLen = (typeof st.tomboFrontLen === 'number' && !isNaN(st.tomboFrontLen)) ? st.tomboFrontLen : defaultFrontLen;
-      const backLen = (typeof st.tomboBackLen === 'number' && !isNaN(st.tomboBackLen)) ? st.tomboBackLen : defaultBackLen;
+      const frontLen = (!isBerm && typeof st.tomboFrontLen === 'number' && !isNaN(st.tomboFrontLen)) ? st.tomboFrontLen : (isBerm ? Math.min(defaultFrontLen, Math.max(0.3, st.benchWidth - bermStakeDist + 0.1)) : defaultFrontLen);
+      const backLen = (!isBerm && typeof st.tomboBackLen === 'number' && !isNaN(st.tomboBackLen)) ? st.tomboBackLen : defaultBackLen;
 
-      const tomboFrontEndX = st.stakeX + frontLen;
-      const tomboBackEndX = st.stakeX - backLen;
+      const tomboFrontEndX = stakeX + frontLen;
+      const tomboBackEndX = stakeX - backLen;
 
       // ---- 石積丁張（和泉川の形）：杭は天端の背面側。天端の高さで杭から wallStakeDist の位置を法貫の線が通る ----
       let wallTyou = null;
@@ -1534,6 +1567,8 @@
         distStakeToBenchFront, distStakeToUpperToe, distStakeToFinalShoulder, distStakeToCutToe,
         diagOffsetM, slopeNukiEdge, frontLen, backLen, tomboFrontEndX, tomboBackEndX,
         tyouMode, shoulderUp, nukiDiff, shoulderX, shoulderEL, shoulderMinusRef, boardLineX, distStakeToBoardLine, slopeBoard, wallTyou,
+        stakeX, stakeTopEL, stakeTopToTombo, isBerm, bermNoBench, bermStakeDist, bermTopIsInput, bermStakeOffBench, bermTomboRise, bermNukiOffset,
+        boardAtStakeEL, stakeTopToBoardAtStake,
         sidewalkIntersectEL, curbTopEL, curbTopIsInput, sidewalkWidth, sidewalkPaveThick
       };
     }
@@ -1595,9 +1630,9 @@
       }
 
       // 丁張杭・トンボ・基準水平線交点
-      addSeg(st.stakeX, st.stakeTopEL, st.stakeX, g.stakeBottomEL, '丁張杭芯');
+      addSeg(g.stakeX, g.stakeTopEL, g.stakeX, g.stakeBottomEL, '丁張杭芯');
       addSeg(g.tomboBackEndX, g.refEL, g.tomboFrontEndX, g.refEL, 'トンボ管理線');
-      addPt(st.stakeX, g.refEL, 'intersection', '杭芯・トンボ交点');
+      addPt(g.stakeX, g.refEL, 'intersection', '杭芯・トンボ交点');
       addPt(g.slopeIntersectX, g.refEL, 'intersection', 'トンボ管理高・切土法面交点');
 
       // 現況地山ポリライン（端点・中間点）
@@ -2334,6 +2369,31 @@
       } else {
         stations = JSON.parse(JSON.stringify(DEFAULT_STATIONS)).map(normalizeStation);
       }
+      // 2026-11-26：46.660 は展開図の「基礎天端＋5m」の線で、小段ではなかった。小段床付は 44.660（利用者指定）。
+      //   あわせて、根拠のない「小段床付 2%」の点線をやめる。保存データにも一度だけ当てる。
+      try {
+        const FIX_KEY = 'chouhari_fix_bench44_20261126';
+        if (!localStorage.getItem(FIX_KEY)) {
+          let changed = 0;
+          stations.forEach(st => {
+            if (Math.abs(st.benchEL - 46.660) < 0.0005) { st.benchEL = 44.660; changed++; }
+            if (st.useBenchBed) { st.useBenchBed = false; changed++; }
+            if (typeof st.note === 'string' && st.note.includes('46.660')) st.note = st.note.replace(/46\.660/g, '44.660');
+          });
+          localStorage.setItem(FIX_KEY, '1');
+          if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+        }
+      } catch (e) {}
+      // 2026-11-26：NO.1・NO.3 は小段なし（利用者指定）。「自動」のままのときだけ「なし」にする
+      try {
+        const FIX2 = 'chouhari_fix_bench_no13_20261126';
+        if (!localStorage.getItem(FIX2)) {
+          let ch = 0;
+          stations.forEach(st => { if ((st.name === 'NO.1' || st.name === 'NO.3') && st.benchMode === 'auto') { st.benchMode = 'no'; ch++; } });
+          localStorage.setItem(FIX2, '1');
+          if (ch) localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+        }
+      } catch (e) {}
 
       const savedPref = localStorage.getItem(UI_PREF_KEY);
       if (savedPref) {
@@ -2518,10 +2578,10 @@
       const slopeX = (e) => g.activeSlopeStartX + (e - g.activeSlopeStartEL) * n;
 
       const sb = g.slopeBoard;
-      const X0 = Math.min(g.tomboBackEndX, st.stakeX, sb.x0, sb.x1) - 0.40;
-      const X1 = Math.max(g.tomboFrontEndX, st.stakeX, sb.x0, sb.x1) + 0.55;
+      const X0 = Math.min(g.tomboBackEndX, g.stakeX, sb.x0, sb.x1) - 0.40;
+      const X1 = Math.max(g.tomboFrontEndX, g.stakeX, sb.x0, sb.x1) + 0.55;
       const E0 = Math.min(g.tomboBotEL, g.refEL, sb.e0) - 0.40;
-      const E1 = Math.max(st.stakeTopEL, g.tomboTopEL, sb.e1) + 0.30;
+      const E1 = Math.max(g.stakeTopEL, g.tomboTopEL, sb.e1) + 0.30;
       const pad = 34;
       const s = Math.min(560 / (X1 - X0), 440 / (E1 - E0));
       const W = (X1 - X0) * s + pad * 2, H = (E1 - E0) * s + pad * 2;
@@ -2559,7 +2619,7 @@
       o += `<line x1="${f(A0[0])}" y1="${f(A0[1])}" x2="${f(A1[0])}" y2="${f(A1[1])}" stroke="${tyou}" stroke-width="4"/>`;
       // 杭
       const sw = Math.max(4, STAKE_WIDTH_M * s);
-      o += `<rect x="${f(px(st.stakeX) - sw / 2)}" y="${f(py(st.stakeTopEL))}" width="${f(sw)}" height="${f(py(E0) - py(st.stakeTopEL) + 10)}" fill="#ffffff" stroke="${tyou}" stroke-width="1.5"/>`;
+      o += `<rect x="${f(px(g.stakeX) - sw / 2)}" y="${f(py(g.stakeTopEL))}" width="${f(sw)}" height="${f(py(E0) - py(g.stakeTopEL) + 10)}" fill="#ffffff" stroke="${tyou}" stroke-width="1.5"/>`;
       // 水平貫
       const bx0 = px(g.tomboBackEndX), bx1 = px(g.tomboFrontEndX);
       o += `<rect x="${f(bx0)}" y="${f(py(g.tomboTopEL))}" width="${f(bx1 - bx0)}" height="${f(py(g.tomboBotEL) - py(g.tomboTopEL))}" fill="#ffffff" stroke="${tyou}" stroke-width="1"/>`;
@@ -2570,7 +2630,7 @@
       const isB = !g.isTopRef;
       const refY = py(g.refEL);
       // 記号
-      L += tri(px(st.stakeX) + Math.max(18, 0.16 * s), refY, isB ? 'down' : 'up');
+      L += tri(px(g.stakeX) + Math.max(18, 0.16 * s), refY, isB ? 'down' : 'up');
       {
         const Lx = A1[0] - A0[0], Ly = A1[1] - A0[1], len = Math.hypot(Lx, Ly) || 1;
         let nx = -Ly / len, ny = Lx / len;
@@ -2587,16 +2647,27 @@
       // 法貫の離れ（水平寸法：法面 → 合わせる縁）
       {
         const eD = Math.min(sb.e1 - 0.05, Math.max(sb.e0 + 0.15, g.tomboTopEL + 0.25));
+        if (g.isBerm) {
+          // 法面から直角に測る（法面の延長線 → 法貫の線）
+          const sl = Math.sqrt(1 + n * n), o2 = g.bermNukiOffset;
+          const xa = px(slopeX(eD)), ya = py(eD);
+          const xb = px(slopeX(eD) - o2 / sl), yb = py(eD + o2 * n / sl);
+          L += `<line x1="${f(px(slopeX(sb.e0)))}" y1="${f(py(sb.e0))}" x2="${f(px(slopeX(sb.e1)))}" y2="${f(py(sb.e1))}" stroke="${K.plan}" stroke-width="1" stroke-dasharray="6 3"/>`;
+          L += `<line x1="${f(xa)}" y1="${f(ya)}" x2="${f(xb)}" y2="${f(yb)}" stroke="${K.ink}" stroke-width="0.9"/>`;
+          L += `<circle cx="${f(xa)}" cy="${f(ya)}" r="2" fill="${K.ink}"/><circle cx="${f(xb)}" cy="${f(yb)}" r="2" fill="${K.ink}"/>`;
+          L += T(Math.max(xa, xb) + 6, (ya + yb) / 2 + 4, `離れ ${o2.toFixed(3)}（直角）`, { fs: 11 });
+        } else {
         const xa = px(slopeX(eD)), xb = px(slopeX(eD) + off), y = py(eD);
         L += `<line x1="${f(xa)}" y1="${f(y)}" x2="${f(xb)}" y2="${f(y)}" stroke="${K.ink}" stroke-width="0.9"/>`;
         L += `<path d="M${f(xa - 3)},${f(y + 3)} L${f(xa + 3)},${f(y - 3)} M${f(xb - 3)},${f(y + 3)} L${f(xb + 3)},${f(y - 3)}" stroke="${K.ink}" stroke-width="1.2"/>`;
         L += T(Math.max(xa, xb) + 6, y + 4, `離れ ${off.toFixed(3)}`, { fs: 11 });
+        }
       }
       // 杭天・縦寸法（杭天→管理高）
-      const topY = py(st.stakeTopEL);
-      L += T(px(st.stakeX) - 10, topY + 4, `杭天 ${st.stakeTopEL.toFixed(3)}（実測）`, { fs: 12, a: 'end' });
+      const topY = py(g.stakeTopEL);
+      L += T(px(g.stakeX) - 10, topY + 4, `杭頭 ${g.stakeTopEL.toFixed(3)}${g.isBerm && !g.bermTopIsInput ? '（仮・未入力）' : '（実測）'}`, { fs: 12, a: 'end', c: g.isBerm && !g.bermTopIsInput ? '#b91c1c' : K.ink });
       const vx = bx1 + 26;
-      L += `<line x1="${f(px(st.stakeX) + sw / 2)}" y1="${f(topY)}" x2="${f(vx + 6)}" y2="${f(topY)}" stroke="${K.ink}" stroke-width="0.6" stroke-dasharray="2 2"/>`;
+      L += `<line x1="${f(px(g.stakeX) + sw / 2)}" y1="${f(topY)}" x2="${f(vx + 6)}" y2="${f(topY)}" stroke="${K.ink}" stroke-width="0.6" stroke-dasharray="2 2"/>`;
       L += `<line x1="${f(vx)}" y1="${f(topY)}" x2="${f(vx)}" y2="${f(refY)}" stroke="${K.ink}" stroke-width="0.9"/>`;
       L += `<path d="M${f(vx - 4)},${f(topY + 4)} L${f(vx + 4)},${f(topY - 4)} M${f(vx - 4)},${f(refY + 4)} L${f(vx + 4)},${f(refY - 4)}" stroke="${K.ink}" stroke-width="1.2"/>`;
       L += T(vx + 7, (topY + refY) / 2 + 5, fmtSigned(g.dhToRef), { fs: 15, b: 1 });
@@ -2613,11 +2684,15 @@
         L += T(bx0, yBt + 47, '抜下（貫の下端を合わせる）', { fs: 12, c: tyou });
         L += T(bx0 + 2, yT - 6, `上端 ${other.toFixed(3)}（参考）`, { fs: 11, c: '#8a8f94' });
       } else {
-        L += T(px(st.stakeX) - 12, yT - 10, `△${g.refEL.toFixed(3)}`, { fs: 24, b: 1, c: tyou, a: 'end' });
+        L += T(px(g.stakeX) - 12, yT - 10, `△${g.refEL.toFixed(3)}`, { fs: 24, b: 1, c: tyou, a: 'end' });
         L += T(bx0, yBt + 20, '抜上（貫の上端を合わせる）', { fs: 12, c: tyou });
         L += T(bx0, yBt + 36, `下端 ${other.toFixed(3)}（参考）`, { fs: 11, c: '#8a8f94' });
       }
-      L += T(pad + 4, refY - 5, g.tyouMode === 'shoulder' ? '貫の高さ' : '法尻の高さ', { fs: 11, c: tyou });
+      L += T(pad + 4, refY - 5, g.tyouMode === 'shoulder' ? '貫の高さ' : (g.isBerm ? 'トンボの高さ' : '法尻の高さ'), { fs: 11, c: tyou });
+      if (g.isBerm) {
+        L += `<circle cx="${f(px(g.lowerTopX))}" cy="${f(py(g.lowerTopEL))}" r="4" fill="#fff" stroke="${tyou}" stroke-width="2"/>`;
+        L += T(px(g.lowerTopX) + 8, py(g.lowerTopEL) + 16, `法肩（小段の前）`, { fs: 11, c: tyou });
+      }
       if (g.tyouMode === 'shoulder') {
         L += `<circle cx="${f(px(g.shoulderX))}" cy="${f(py(g.shoulderEL))}" r="5" fill="#fff" stroke="${tyou}" stroke-width="2"/>`;
         L += T(px(g.shoulderX) - 10, py(g.shoulderEL) + 4, `法肩 ▽${g.shoulderEL.toFixed(3)}`, { fs: 12, b: 1, c: tyou, a: 'end' });
@@ -2681,7 +2756,7 @@
       const st = stations[currentIdx];
       const g = calcStationGeometry(st);
       const isB = !g.isTopRef;
-      const stageName = g.isBenchBase ? '小段基準（上段切土丁張）' : '基礎床付基準（下段切土丁張）';
+      const stageName = g.isBerm ? '小段の法丁張（杭は小段・小段より下の法）' : (g.isBenchBase ? '小段基準（上段切土丁張）' : '基礎床付基準（下段切土丁張）');
       document.getElementById('cardTitle').textContent = `${st.name}　${st.dist.toFixed(3)}m`;
       document.getElementById('cardSub').textContent = `${stageName}　基準釘 X=${st.refNailX.toFixed(3)} ▽${st.refNailEL.toFixed(3)}`;
       const row = (label, val, big, red, sub) => `
@@ -2690,9 +2765,25 @@
           <div class="shrink-0 whitespace-nowrap font-mono-num font-bold ${big ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'} ${red ? 'text-red-700' : 'text-slate-900'}" style="font-family:'BIZ UDGothic','JetBrains Mono',monospace">${val}</div>
         </div>`;
       let rows = '';
+      if (g.isBerm) {
+        const dn = (v) => v >= 0 ? `${v.toFixed(3)} 下がり` : `${(-v).toFixed(3)} 上がり`;
+        const side = (v) => v < 0 ? `谷側へ ${(-v).toFixed(3)}` : `山側へ ${v.toFixed(3)}`;
+        rows += row('法肩から杭芯（小段の上）', g.bermStakeDist.toFixed(3), true, false, `小段幅 ${st.benchWidth.toFixed(2)}m${g.bermStakeOffBench ? '　※小段の外' : ''}`);
+        rows += row('杭頭' + (g.bermTopIsInput ? '（実測）' : '（未入力・仮）'), `▽${g.stakeTopEL.toFixed(3)}`, false, !g.bermTopIsInput);
+        rows += row(`杭頭から${isB ? 'トンボ下端' : 'トンボ天端'}`, dn(g.stakeTopToTombo), true, true, `トンボ ${isB ? '▽' : '△'}${g.refEL.toFixed(3)}（小段床付 ${st.benchEL.toFixed(3)}＋${g.bermTomboRise.toFixed(3)}）`);
+        rows += row('杭芯 → 法貫（トンボの高さ）', side(g.distStakeToBoardLine), true, true, `法面から直角 ${g.bermNukiOffset.toFixed(3)} の線`);
+        rows += row('杭芯で法貫の線', dn(g.stakeTopToBoardAtStake), false, false, `杭頭から　▽${g.boardAtStakeEL.toFixed(3)}`);
+        rows += row('法勾配', `1:${g.CUT_SLOPE}`, false, false, '小段より下の法');
+        rows += row('基準釘から杭芯', fmtSigned(g.distStakeFromNail), false, false);
+        document.getElementById('cardRows').innerHTML = rows;
+        document.getElementById('cardDetail').innerHTML = renderDetailSVG(st, g, { idSuffix: 'C', maxH: 620 });
+        document.getElementById('cardNote').textContent = st.note ? `備考：${st.note}` : '';
+        return;
+      }
+      if (g.bermNoBench) rows += `<div class="px-4 py-2 bg-amber-100 text-amber-900 text-sm font-bold">この測点は小段がないので、法尻丁張で出しています</div>`;
       rows += row('基準釘から杭芯', fmtSigned(g.distStakeFromNail), true, true);
       rows += row(isB ? '貫 下端（抜下）' : '貫 上端（抜上）', `${isB ? '▽' : '△'}${g.refEL.toFixed(3)}`, true, true, `${g.isBenchBase ? '小段' : '基礎床付'}＋${st.tomboRiseFromToe.toFixed(3)}`);
-      rows += row('杭天（実測）', `▽${st.stakeTopEL.toFixed(3)}`, false, false);
+      rows += row('杭天（実測）', `▽${g.stakeTopEL.toFixed(3)}`, false, false);
       rows += row('杭天から貫', fmtSigned(g.dhToRef), false, false, isB ? '貫の下端まで' : '貫の上端まで');
       if (g.tyouMode === 'shoulder') {
         rows += row('法肩', `▽${g.shoulderEL.toFixed(3)}`, false, false, `法肩 − ${isB ? '抜下' : '抜上'}（③） ${fmtSigned(g.shoulderMinusRef)}`);
@@ -2745,10 +2836,14 @@
       { k: 'nukiWidthMm',     h: '貫幅mm', g: '丁張（現場）', t: 'num', d: 0 },
       { k: 'slopeNukiEdge',   h: '法貫の縁', g: '丁張（現場）', t: 'sel', opts: [['bottom','下端▽山側'],['top','上端△谷側']] },
       { k: 'slopeNukiOffset', h: '法貫の離れ', g: '丁張（現場）', t: 'num' },
-      { k: 'tyouMode',        h: '切土の丁張', g: '丁張（現場）', t: 'sel', opts: [['toe','法尻丁張'],['shoulder','法肩丁張']] },
+      { k: 'tyouMode',        h: '切土の丁張', g: '丁張（現場）', t: 'sel', opts: [['toe','法尻丁張'],['shoulder','法肩丁張'],['berm','小段の法丁張']] },
       { k: 'shoulderTarget',  h: '法肩（どこ）', g: '丁張（現場）', t: 'sel', opts: [['final','最終法肩'],['bench','小段の肩']] },
       { k: 'nukiDiff',        h: '杭天と抜下の差④', g: '丁張（現場）', t: 'num' },
       { k: 'shoulderUp',      h: '法貫を肩から上へ', g: '丁張（現場）', t: 'num', d: 2 },
+      { k: 'bermStakeTopEL',  h: '杭頭（実測）', g: '小段の法丁張', t: 'num', nullable: true },
+      { k: 'bermStakeDist',   h: '法肩→杭芯', g: '小段の法丁張', t: 'num' },
+      { k: 'bermTomboRise',   h: 'トンボ 床付から', g: '小段の法丁張', t: 'num' },
+      { k: 'bermNukiOffset',  h: '法貫の離れ（直角）', g: '小段の法丁張', t: 'num' },
       { k: 'wallTyouOn',      h: '石積丁張', g: '石積丁張（和泉川の形）', t: 'sel', opts: [['no','なし'],['yes','あり']] },
       { k: 'wallStakeTopEL',  h: '杭天（実測）', g: '石積丁張（和泉川の形）', t: 'num', nullable: true },
       { k: 'wallNukiDiff',    h: '杭天と抜下の差④', g: '石積丁張（和泉川の形）', t: 'num' },
@@ -2767,11 +2862,51 @@
       { h: '貫の高さ', f: (st, g) => (g.isTopRef ? '△' : '▽') + g.refEL.toFixed(3) },
       { h: '杭芯→法貫（貫高）', f: (st, g) => fmtSigned(g.distStakeToBoardLine) },
       { h: '法肩', f: (st, g) => g.tyouMode === 'shoulder' ? '▽' + g.shoulderEL.toFixed(3) : '—' },
+      { h: '小段 杭頭→トンボ', f: (st, g) => g.isBerm ? g.stakeTopToTombo.toFixed(3) : '—', bad: (st, g) => g.isBerm && !g.bermTopIsInput },
+      { h: '小段 杭芯→法貫', f: (st, g) => g.isBerm ? fmtSigned(g.distStakeToBoardLine) : '—' },
       { h: '石積丁張 釘→杭', f: (st, g) => g.wallTyou ? fmtSigned(g.wallTyou.nailToStake) : '—' },
       { h: '石積 抜下', f: (st, g) => g.wallTyou ? g.wallTyou.refEL.toFixed(3) : '—', bad: (st, g) => !!g.wallTyou && !g.wallTyou.topIsInput },
       { h: '石積 ③', f: (st, g) => g.wallTyou ? fmtSigned(g.wallTyou.d3) : '—' },
       { h: '石積 杭→法貫（貫高）', f: (st, g) => g.wallTyou ? g.wallTyou.distBoard.toFixed(3) : '—' }
     ];
+    // 表の切り替え：小段の法丁張（入力7つ＋答え）／全部の列
+    const BERM_VIEW_COLS = [
+      ['tyouMode', '丁張の種類', '入力'],
+      ['bermStakeTopEL', '① 杭頭の高さ（実測）', '入力'],
+      ['benchEL', '② 小段床付の高さ', '入力'],
+      ['bermTomboRise', '③ トンボ（床付から）', '入力'],
+      ['tomboRefEdge', '④ トンボの基準', '入力'],
+      ['bermStakeDist', '⑤ 法肩→杭芯（山側へ）', '入力'],
+      ['cutSlope', '⑥ 法勾配 1:n', '入力'],
+      ['bermNukiOffset', '⑦ 法貫の離れ（法面から直角）', '入力'],
+      ['benchWidth', '小段幅', '入力'],
+    ];
+    const BERM_VIEW_CALC = [
+      { h: '小段', f: (st, g) => g.hasBench ? 'あり' : (g.bermNoBench ? 'なし（法尻で計算）' : 'なし'), bad: (st, g) => g.bermNoBench },
+      { h: 'トンボの高さ', f: (st, g) => g.isBerm ? (g.isTopRef ? '△' : '▽') + g.refEL.toFixed(3) : '—' },
+      { h: '杭頭からトンボ下がり', f: (st, g) => g.isBerm ? g.stakeTopToTombo.toFixed(3) + (g.bermTopIsInput ? '' : '（杭頭未入力）') : '—', bad: (st, g) => g.isBerm && (!g.bermTopIsInput || g.stakeTopToTombo < 0), big: true },
+      { h: '杭芯→法貫（トンボの高さ）', f: (st, g) => g.isBerm ? (g.distStakeToBoardLine < 0 ? '谷側 ' + (-g.distStakeToBoardLine).toFixed(3) : '山側 ' + g.distStakeToBoardLine.toFixed(3)) : '—', big: true },
+      { h: '杭芯で法貫の線（杭頭から下がり）', f: (st, g) => g.isBerm ? g.stakeTopToBoardAtStake.toFixed(3) + '（▽' + g.boardAtStakeEL.toFixed(3) + '）' : '—', bad: (st, g) => g.isBerm && g.stakeTopToBoardAtStake < 0 },
+      { h: '杭芯X（釘から）', f: (st, g) => g.isBerm ? fmtSigned(g.distStakeFromNail) : '—', bad: (st, g) => g.isBerm && g.bermStakeOffBench }
+    ];
+    let gridView = (() => { try { return localStorage.getItem('chouhari_grid_view') === 'all' ? 'all' : 'berm'; } catch (e) { return 'berm'; } })();
+    function gcols() {
+      if (gridView === 'all') return GRID_COLS;
+      return BERM_VIEW_COLS.map(([k, h, gname]) => ({ ...GRID_COLS.find(c => c.k === k), h, g: gname }));
+    }
+    function gcalc() { return gridView === 'all' ? GRID_CALC : BERM_VIEW_CALC; }
+    function setGridView(v) {
+      gridView = v === 'all' ? 'all' : 'berm';
+      try { localStorage.setItem('chouhari_grid_view', gridView); } catch (e) {}
+      paintGridViewButtons();
+      renderGrid();
+    }
+    function paintGridViewButtons() {
+      const on = 'px-2 py-1 rounded bg-slate-900 text-white', off = 'px-2 py-1 rounded bg-white border border-slate-300 text-slate-700';
+      const b1 = document.getElementById('btnGridViewBerm'), b2 = document.getElementById('btnGridViewAll');
+      if (b1) b1.className = gridView === 'berm' ? on : off;
+      if (b2) b2.className = gridView === 'all' ? on : off;
+    }
     let gridCollapsed = false;
     let gridUndoStack = [];
 
@@ -2786,31 +2921,33 @@
     function renderGrid() {
       const box = document.getElementById('gridBox');
       if (!box || gridCollapsed) return;
+      const COLS = gcols(), CALC = gcalc();
       const keepFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.r !== undefined
         ? { r: document.activeElement.dataset.r, c: document.activeElement.dataset.c } : null;
       const groups = [];
-      GRID_COLS.forEach(c => { if (!groups.length || groups[groups.length - 1].g !== c.g) groups.push({ g: c.g, n: 1 }); else groups[groups.length - 1].n++; });
+      COLS.forEach(c => { if (!groups.length || groups[groups.length - 1].g !== c.g) groups.push({ g: c.g, n: 1 }); else groups[groups.length - 1].n++; });
       let h = '<table><thead><tr><th class="grp" rowspan="2" style="left:0;z-index:4;position:sticky">測点</th><th class="grp" rowspan="2">追加距離</th>';
       groups.forEach(gp => h += `<th class="grp" colspan="${gp.n}">${gp.g}</th>`);
-      h += `<th class="grp" colspan="${GRID_CALC.length}">計算結果（読むだけ）</th></tr><tr>`;
-      GRID_COLS.forEach(c => h += `<th>${c.h}</th>`);
-      GRID_CALC.forEach(c => h += `<th>${c.h}</th>`);
+      h += `<th class="grp" colspan="${CALC.length}">${gridView === 'berm' ? '答え（現場で使う数字・読むだけ）' : '計算結果（読むだけ）'}</th></tr><tr>`;
+      const thS = gridView === 'berm' ? ' style="white-space:normal;min-width:64px;max-width:120px;line-height:1.25"' : '';
+      COLS.forEach(c => h += `<th${thS}>${c.h}</th>`);
+      CALC.forEach(c => h += `<th${thS}${c.big ? ' class="text-red-700"' : ''}>${c.h}</th>`);
       h += '</tr></thead><tbody>';
       stations.forEach((st, r) => {
         let g = null; try { g = calcStationGeometry(st); } catch (e) {}
         h += `<tr class="${r === currentIdx ? 'cur' : ''}"><td class="name" ondblclick="selectStation(${r}, true)" title="ダブルクリックでこの測点を表示">${escapeXml(st.name)}${st.added ? ` <button type="button" onclick="deleteAddedStation(${r})" title="この追加した行を削除" class="ml-1 px-1 text-[10px] text-red-700 border border-red-300 rounded">✕</button>` : ''}</td><td class="calc">${st.dist.toFixed(3)}</td>`;
-        GRID_COLS.forEach((c, ci) => {
+        COLS.forEach((c, ci) => {
           const val = gridCellValue(st, c);
           if (c.t === 'sel') {
-            h += `<td><select data-r="${r}" data-c="${ci}" style="min-width:${c.k === 'wallType' ? 118 : 84}px">${c.opts.map(o => `<option value="${o[0]}"${o[0] === val ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></td>`;
+            h += `<td><select data-r="${r}" data-c="${ci}" style="min-width:${c.k === 'wallType' || c.k === 'tyouMode' ? 118 : 84}px">${c.opts.map(o => `<option value="${o[0]}"${o[0] === val ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></td>`;
           } else {
             h += `<td><input data-r="${r}" data-c="${ci}" class="${c.t === 'num' ? 'num' : ''}" value="${escapeXml(val)}" ${c.t === 'num' ? 'inputmode="decimal"' : ''} style="${c.t === 'text' ? 'min-width:180px' : ''}"></td>`;
           }
         });
-        GRID_CALC.forEach(c => {
+        CALC.forEach(c => {
           let txt = '', bad = false;
           try { txt = g ? c.f(st, g) : 'エラー'; bad = g && c.bad ? c.bad(st, g) : false; } catch (e) { txt = 'エラー'; bad = true; }
-          h += `<td class="calc${bad ? ' bad' : ''}">${escapeXml(txt)}</td>`;
+          h += `<td class="calc${bad ? ' bad' : ''}"${c.big ? ' style="font-weight:700;font-size:13px;color:#b91c1c"' : ''}>${escapeXml(txt)}</td>`;
         });
         h += '</tr>';
       });
@@ -2822,7 +2959,7 @@
     }
     // 1つのセルの値を測点へ反映（成功なら true）
     function gridApply(r, ci, raw) {
-      const st = stations[r], c = GRID_COLS[ci];
+      const st = stations[r], c = gcols()[ci];
       if (!st || !c) return false;
       if (c.t === 'num') {
         const t = gridToHalf(raw);
@@ -2878,6 +3015,7 @@
       if (el) { el.focus(); if (el.select) el.select(); }
     }
     function setupGrid() {
+      paintGridViewButtons();
       const box = document.getElementById('gridBox');
       if (!box) return;
       box.addEventListener('focusin', e => { const t = e.target; if (t.dataset && t.dataset.r !== undefined) t.dataset.orig = t.value; });
@@ -2888,7 +3026,7 @@
         if (!gridApply(r, c, t.value)) { t.classList.add('err'); document.getElementById('gridMsg').textContent = `${stations[r].name}：「${t.value}」は数値として読めません`; return; }
         gridUndoStack.push(before); if (gridUndoStack.length > 30) gridUndoStack.shift();
         document.getElementById('btnGridUndo').disabled = false;
-        gridAfterChange(`${stations[r].name} の ${GRID_COLS[c].h} を変更`);
+        gridAfterChange(`${stations[r].name} の ${gcols()[c].h} を変更`);
       });
       box.addEventListener('keydown', e => {
         const t = e.target; if (!t.dataset || t.dataset.r === undefined) return;
@@ -2902,7 +3040,7 @@
         else if (e.key === 'Escape') { if (t.dataset.orig !== undefined) t.value = t.dataset.orig; t.classList.remove('err'); return; }
         else return;
         e.preventDefault();
-        nr = Math.max(0, Math.min(stations.length - 1, nr)); nc = Math.max(0, Math.min(GRID_COLS.length - 1, nc));
+        nr = Math.max(0, Math.min(stations.length - 1, nr)); nc = Math.max(0, Math.min(gcols().length - 1, nc));
         t.blur();
         setTimeout(() => gridFocus(nr, nc), 0);
       });
@@ -2918,8 +3056,8 @@
         let ok = 0, ng = [];
         rows.forEach((cells, dr) => cells.forEach((v, dc) => {
           const r = r0 + dr, c = c0 + dc;
-          if (r >= stations.length || c >= GRID_COLS.length) return;
-          if (gridApply(r, c, v)) ok++; else ng.push(`${stations[r].name}/${GRID_COLS[c].h}「${v}」`);
+          if (r >= stations.length || c >= gcols().length) return;
+          if (gridApply(r, c, v)) ok++; else ng.push(`${stations[r].name}/${gcols()[c].h}「${v}」`);
         }));
         gridAfterChange(`貼り付け：${ok} セル${ng.length ? `、読めなかったもの ${ng.length}：${ng.slice(0, 3).join('、')}${ng.length > 3 ? ' …' : ''}` : ''}`);
       });
@@ -3148,6 +3286,11 @@
       } else {
         benchPosEl.innerHTML = `1段切土：杭芯→切土起点 <strong class="text-sky-700">${fmtSigned(g.distStakeToCutToe)}m</strong> ／ 法肩 <strong class="text-purple-700">${fmtSigned(g.distStakeToFinalShoulder)}m</strong>`;
       }
+      if (g.isBerm) {
+        benchPosEl.innerHTML = `<span class="text-amber-800 font-bold">小段の法丁張：杭は小段の上（法肩から ${g.bermStakeDist.toFixed(3)}）。杭頭・トンボ・法貫の離れは下の入力表「小段の法丁張」で入れます。この欄の杭芯X・杭天は法尻／法肩丁張用です。</span>`;
+      } else if (g.bermNoBench) {
+        benchPosEl.innerHTML = `<span class="text-amber-800 font-bold">小段がないので、小段の法丁張ではなく法尻丁張で出しています。</span>`;
+      }
 
       const refName = g.isTopRef ? 'トンボ上端' : 'トンボ下端';
       if (document.getElementById('stationSummaryBar')) document.getElementById('stationSummaryBar').innerHTML = `
@@ -3155,7 +3298,7 @@
           <span class="font-bold text-slate-900 text-sm">${st.name}</span>
           ${g.curbTopIsInput ? '' : '<span class="font-bold text-red-700">歩道左端計画高が未入力（基準釘ELで仮計算）</span>'}
           <span>基準釘(X=${st.refNailX.toFixed(3)}m)→杭芯: <strong class="font-mono-num text-red-700">${fmtSigned(g.distStakeFromNail)}m</strong></span>
-          <span>${refName}EL: <strong class="font-mono-num text-red-700">${g.isTopRef ? '△' : '▽'}${fmtNum(g.refEL)}</strong> (${g.isBenchBase ? '小段' : '基礎床付'}+${fmtNum(st.tomboRiseFromToe)}m)</span>
+          <span>${refName}EL: <strong class="font-mono-num text-red-700">${g.isTopRef ? '△' : '▽'}${fmtNum(g.refEL)}</strong> (${g.isBenchBase ? '小段' : '基礎床付'}+${fmtNum(g.refEL - g.baseRefEL)}m${g.isBerm ? '・小段の法丁張' : ''})</span>
         </div>
         <div class="font-mono-num text-slate-800 font-bold">
           基礎コン前面(基準釘から): ${fmtSigned(g.distBaseFrontFromNail)}m
@@ -3226,7 +3369,7 @@
           <td class="py-1.5 px-1.5 border-r border-slate-300 text-right">${fmtNum(st.wallTopEL)}</td>
 
           <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-rose-800 bg-rose-50/30">${fmtSigned(g.distStakeFromNail)}</td>
-          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right">${fmtNum(st.stakeTopEL)}</td>
+          <td class="py-1.5 px-1.5 border-r border-slate-200 text-right">${fmtNum(g.stakeTopEL)}</td>
           <td class="py-1.5 px-1.5 border-r border-slate-200 text-right font-bold text-amber-800">${fmtNum(g.refEL)}</td>
           <td class="py-1.5 px-1.5 border-r border-slate-300 text-right text-rose-700">${fmtSigned(g.dhToRef)}</td>
 
@@ -3328,10 +3471,10 @@
       };
 
       const gpMaxX = st.groundProfile.length > 0 ? st.groundProfile[st.groundProfile.length - 1].x : 11.0;
-      const minX = Math.min(-1.2, g.tomboBackEndX - 0.5, st.stakeX - 0.8);
+      const minX = Math.min(-1.2, g.tomboBackEndX - 0.5, g.stakeX - 0.8);
       const maxX = Math.max(g.upperTopX + 1.5, gpMaxX + 0.8, g.tomboFrontEndX + 0.6, 5.5);
       const minEL = Math.min(st.excavationEL - 1.2, 40.0);
-      const maxEL = Math.max(st.groundEL + 1.5, st.wallTopEL + 1.3, st.stakeTopEL + 1.3);
+      const maxEL = Math.max(st.groundEL + 1.5, st.wallTopEL + 1.3, g.stakeTopEL + 1.3);
 
       const svgW = 920;
       const svgH = 480;
@@ -3785,8 +3928,8 @@
       layerWrap('plan', mCut);
 
       // 8b〜9. 切土の丁張（杭・水平貫・法貫）と石積丁張。抜き板は誇張して描く
-      const stakePxX = toPxX(st.stakeX);
-      const stakeTopPxY = toPxY(st.stakeTopEL);
+      const stakePxX = toPxX(g.stakeX);
+      const stakeTopPxY = toPxY(g.stakeTopEL);
       const stakeBotPxY = toPxY(g.stakeBottomEL);
       const tomboTopPxY = toPxY(g.tomboTopEL);
       const tomboBotPxY = toPxY(g.tomboBotEL);
@@ -3805,7 +3948,7 @@
         svg += drawHPlank(x0, x1, refPxY, g.isTopRef, valText, farSide);
         const symX = stakePxX + (farSide > stakePxX ? -1 : 1) * 14 * uiScale;
         svg += g.isTopRef ? edgeTriangle(symX, refPxY, 'up') : edgeTriangle(symX, refPxY, 'down');
-        if (g.tyouMode === 'shoulder') {
+        if (g.tyouMode === 'shoulder' || g.isBerm) {
           const sx = toPxX(g.shoulderX), sy = toPxY(g.shoulderEL);
           svg += `<circle cx="${sx}" cy="${sy}" r="${3.6 * uiScale}" fill="#fff" stroke="${K.tyou}" stroke-width="${1.6 * strokeW}"/>`;
         }
@@ -3828,14 +3971,9 @@
       const mTyouLbl = layerMark();
       if (showTyou) {
         const refTag = g.isTopRef ? '抜上' : '抜下';
-        svg += renderSmartLabel('stake_top_tag', stakePxX, stakeTopPxY - 14 * uiScale, `杭天 ▽${st.stakeTopEL.toFixed(3)}`, { color: K.ink });
-        const sub = g.tyouMode === 'shoulder'
-          ? `法肩丁張　法肩−${refTag} ${fmtSigned(g.shoulderMinusRef)}　杭芯→法貫 ${fmtSigned(g.distStakeToBoardLine)}`
-          : `法尻丁張　杭天から ${fmtSigned(g.dhToRef)}　杭芯→法貫 ${fmtSigned(g.distStakeToBoardLine)}`;
-        svg += renderSmartLabel('tombo_ref_tag', stakePxX + 40 * uiScale, tomboBotPxY + 30 * uiScale, `${refTag} ${g.isTopRef ? '△' : '▽'}${g.refEL.toFixed(3)}\n${sub}`, { color: K.tyou, tier: 'mid', leaderColor: K.tyou });
-        if (showCutSlope) {
-          const mid = { x: (g.slopeBoard.x0 + g.slopeBoard.x1) / 2, e: (g.slopeBoard.e0 + g.slopeBoard.e1) / 2 };
-          svg += renderSmartLabel('slope_nuki_tag', toPxX(mid.x) + 50 * uiScale, toPxY(mid.e), `法貫 ${g.slopeNukiEdge === 'top' ? '上端△（谷側）' : '下端▽（山側）'}　離れ ${g.diagOffsetM.toFixed(3)}`, { color: K.tyou, tier: 'small', leaderColor: K.tyou });
+        // 杭頭・杭頭からの下がり・杭芯→法貫・法貫の離れは入力表と丁張カードに出す（図には書かない：2026-11-26 利用者）
+        if (g.isBerm && !g.bermTopIsInput) {
+          svg += renderSmartLabel('stake_top_tag', stakePxX, stakeTopPxY - 14 * uiScale, `杭頭 未入力`, { color: '#b91c1c', tier: 'small' });
         }
         if (g.tyouMode === 'shoulder') {
           svg += renderSmartLabel('shoulder_tag', toPxX(g.shoulderX) + 30 * uiScale, toPxY(g.shoulderEL) - 16 * uiScale, `法肩 ▽${g.shoulderEL.toFixed(3)}`, { color: K.tyou, tier: 'small', leaderColor: K.tyou });
@@ -3852,7 +3990,7 @@
       const mDim = layerMark();
       if (showDims) {
 
-        const dimStakeY = toPxY(Math.max(st.roadFH, st.stakeTopEL)) - 26 * uiScale;
+        const dimStakeY = toPxY(Math.max(st.roadFH, g.stakeTopEL)) - 26 * uiScale;
         svg += drawDimLine(nailPxX, dimStakeY, stakePxX, dimStakeY, `基準釘→杭芯 ${fmtSigned(g.distStakeFromNail)}`, K.tyou, K.tyou, placedBoxes, 'dim_nail_stake', uiScale, strokeW, isDark, C.tagBg, showLeaders, renderLeaderArrow);
 
         if (showFoundation || showWall) {
@@ -3865,7 +4003,7 @@
           svg += drawDimLine(nailPxX, dimBaseY, baseFrontPxX, dimBaseY, `基準釘→基礎コン前面 ${fmtSigned(g.distBaseFrontFromNail)}`, K.dim, K.dim, placedBoxes, 'dim_nail_base', uiScale, strokeW, isDark, C.tagBg, showLeaders, renderLeaderArrow);
         }
 
-        if (g.hasBench && showCutSlope) {
+        if (g.hasBench && showCutSlope && !g.isBerm) {
           const benchFrontPxX = toPxX(g.lowerTopX);
           const shoulderPxX = toPxX(g.upperTopX);
           const dimBenchY = toPxY(st.benchEL) + 20 * uiScale;
@@ -4113,8 +4251,8 @@
         return [
           st.name, st.dist.toFixed(3), st.refNailX.toFixed(3), st.excavationEL.toFixed(3),
           st.useBenchBed ? st.benchBedEL.toFixed(3) : '',
-          g.distBaseFrontFromNail.toFixed(3), st.wallTopEL.toFixed(3), st.stakeX.toFixed(3),
-          g.distStakeFromNail.toFixed(3), st.stakeTopEL.toFixed(3), g.refEL.toFixed(3),
+          g.distBaseFrontFromNail.toFixed(3), st.wallTopEL.toFixed(3), g.stakeX.toFixed(3),
+          g.distStakeFromNail.toFixed(3), g.stakeTopEL.toFixed(3), g.refEL.toFixed(3),
           g.dhToRef.toFixed(3), g.hasBench ? g.distStakeToBenchFront.toFixed(3) : '',
           g.distStakeToFinalShoulder.toFixed(3), `"${(st.note || '').replace(/"/g, '""')}"`
         ].join(',');
